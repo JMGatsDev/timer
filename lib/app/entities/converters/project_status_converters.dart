@@ -1,7 +1,5 @@
-
-// import 'package:isar/isar.dart';
+// import 'package:isar_community/isar.dart';
 // import 'package:timer/app/entities/project_status.dart';
-
 
 // @embedded
 // class ProjectStatusConverters  {

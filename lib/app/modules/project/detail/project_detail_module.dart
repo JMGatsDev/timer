@@ -9,17 +9,12 @@ class ProjectDetailModule extends Module {
     super.binds(i);
   }
 
-
-
-
   @override
   void routes(RouteManager r) {
-    r.child(
-      '/',
-      child: (context)  {return  ProjectDetailPage(
-        controller: Modular.get()..setProject(r.args.data)
-      );}
-    );
+    r.child('/', child: (context) {
+      return ProjectDetailPage(
+          controller: Modular.get()..setProject(r.args.data));
+    });
     super.routes(r);
   }
 }

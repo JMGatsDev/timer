@@ -14,11 +14,11 @@ class _SplashPageState extends State<SplashPage> {
   void initState() {
     // Modular.get<AuthService>().singOut();
     super.initState();
-    //identificar se o usuario está logado ou não 
+    //identificar se o usuario está logado ou não
     FirebaseAuth.instance.authStateChanges().listen(
       (User? user) {
         if (user == null) {
-         Modular.to.navigate('/login');
+          Modular.to.navigate('/login');
         } else {
           Modular.to.navigate('/home');
         }

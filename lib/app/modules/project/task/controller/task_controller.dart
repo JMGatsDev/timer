@@ -15,15 +15,28 @@ class TaskController extends Cubit<TaskStatus> {
   final ProjectService _projectService;
   late final ProjectModel _projectModel;
 
-  void setProject(ProjectModel projectModel) => _projectModel = projectModel;
+  ProjectTaskModel? _task;
+
+  void setProject(ProjectModel projectModel, ProjectTaskModel? task) {
+    _projectModel = projectModel;
+    _task = task;
+  }
+
+  /// [duration] em minutos.
   Future<void> register(String name, int duration) async {
     try {
       emit(TaskStatus.loading);
-      final task = ProjectTaskModel(duration: duration, name: name);
-      await _projectService.addTask(_projectModel.id!, task);
+      final task = _task;
+      if (task != null) {
+        await _projectService.updateTask(task.id!, name, duration);
+      } else {
+        await _projectService.addTask(_projectModel.id!,
+            ProjectTaskModel(duration: duration, name: name));
+      }
       emit(TaskStatus.success);
     } catch (e, s) {
       log('Erro salvar task', error: e, stackTrace: s);
+      emit(TaskStatus.failure);
     }
   }
 }

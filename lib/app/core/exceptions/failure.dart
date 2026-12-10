@@ -1,9 +1,5 @@
 class Failure implements Exception {
-  Failure({
-    required this.message
-  });
+  Failure({required this.message});
 
-final String message;
-
-
+  final String message;
 }

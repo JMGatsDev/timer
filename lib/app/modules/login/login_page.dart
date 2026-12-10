@@ -13,7 +13,7 @@ class LoginPage extends StatelessWidget {
     final screenSize = MediaQuery.of(context).size;
     return BlocListener<LoginController, LoginState>(
       bloc: controller,
-      listenWhen:(previous,current)=> previous.status != current.status,
+      listenWhen: (previous, current) => previous.status != current.status,
       listener: (context, state) {
         if (state.status == LoginStatus.failure) {
           final message = state.errorMassage ?? 'Erro ao realizar login';

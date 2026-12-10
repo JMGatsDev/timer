@@ -68,11 +68,13 @@ class ProjectDetailPage extends StatelessWidget {
                   totalTask: totalTask,
                 ),
               ),
-              ...projectModel.tasks
-                  .map(
-                    (task) => ProjectTaskTile(task:task ,),
-                  )
-                  .toList(),
+              ...projectModel.tasks.map(
+                (task) => ProjectTaskTile(
+                  key: ValueKey(task.id),
+                  task: task,
+                  projectModel: projectModel,
+                ),
+              ),
             ],
           ),
         ),
@@ -82,14 +84,21 @@ class ProjectDetailPage extends StatelessWidget {
             alignment: Alignment.bottomRight,
             child: Padding(
               padding: const EdgeInsets.all(15),
-              child: Visibility(
-                visible: projectModel.status!=ProjectStatus.finalizado,
-                child: ElevatedButton.icon(
-                  onPressed: () {controller.finishProject();},
-                  label: const Text('Finalizar Projeto'),
-                  icon: const Icon(JobTimerIcons.ok_circled2),
-                ),
-              ),
+              child: projectModel.status != ProjectStatus.finalizado
+                  ? ElevatedButton.icon(
+                      onPressed: () {
+                        controller.finishProject();
+                      },
+                      label: const Text('Finalizar Projeto'),
+                      icon: const Icon(JobTimerIcons.ok_circled2),
+                    )
+                  : OutlinedButton.icon(
+                      onPressed: () {
+                        controller.reopenProject();
+                      },
+                      label: const Text('Reabrir Projeto'),
+                      icon: const Icon(Icons.replay),
+                    ),
             ),
           ),
         ),

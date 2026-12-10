@@ -13,8 +13,8 @@ class ProjectTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     final screenSize = MediaQuery.of(context).size;
     return InkWell(
-       onTap: ()  async {
-        await Modular.to.pushNamed('/project/detail',arguments: projectModel);
+      onTap: () async {
+        await Modular.to.pushNamed('/project/detail', arguments: projectModel);
         Modular.get<HomeController>().updateList();
       },
       child: Container(
@@ -44,8 +44,9 @@ class _ProjectProgress extends StatelessWidget {
     final totalTasks = projectModel.tasks
         .fold<int>(0, (previousValue, task) => previousValue += task.duration);
     double percent = 0.0;
-    if (totalTasks > 0) {
-      percent = totalTasks / projectModel.estimate;
+    if (projectModel.estimate > 0) {
+      // tasks em minutos, estimativa em horas
+      percent = (totalTasks / (projectModel.estimate * 60)).clamp(0.0, 1.0);
     }
 
     return Container(
@@ -64,7 +65,7 @@ class _ProjectProgress extends StatelessWidget {
           )),
           Padding(
             padding: const EdgeInsets.only(left: 8.0),
-            child: Text('${projectModel.estimate}'),
+            child: Text('${projectModel.estimate}h'),
           )
         ],
       ),

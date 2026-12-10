@@ -12,6 +12,7 @@ class ProjectDetailAppbar extends SliverAppBar {
           expandedHeight: 100,
           toolbarHeight: 100,
           centerTitle: true,
+          actions: [_ProjectMenu(projectModel: projectModel)],
           shape: const RoundedRectangleBorder(
             borderRadius: BorderRadius.vertical(
               bottom: Radius.circular(15),
@@ -58,8 +59,9 @@ class _NewTasks extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: () async {
-       await Modular.to.pushNamed('/project/task', arguments: projectModel);
-       Modular.get<ProjectDetailController>().updateProject();
+        await Modular.to
+            .pushNamed('/project/task', arguments: (projectModel, null));
+        Modular.get<ProjectDetailController>().updateProject();
       },
       child: Row(
         children: [
@@ -77,6 +79,53 @@ class _NewTasks extends StatelessWidget {
           const Text('Adicionar Task')
         ],
       ),
+    );
+  }
+}
+
+class _ProjectMenu extends StatelessWidget {
+  const _ProjectMenu({required this.projectModel});
+  final ProjectModel projectModel;
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = Modular.get<ProjectDetailController>();
+    return PopupMenuButton<String>(
+      onSelected: (option) async {
+        if (option == 'editar') {
+          await Modular.to
+              .pushNamed('/project/register', arguments: projectModel);
+          controller.updateProject();
+        } else if (option == 'excluir') {
+          final confirm = await showDialog<bool>(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: const Text('Excluir projeto?'),
+              content: Text(
+                  '"${projectModel.name}" e todas as suas tasks serão apagados. '
+                  'Não dá para desfazer.'),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context, false),
+                  child: const Text('Cancelar'),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.pop(context, true),
+                  child: const Text('Excluir'),
+                ),
+              ],
+            ),
+          );
+          if (confirm == true) {
+            await controller.deleteProject();
+            Modular.to.pop();
+          }
+        }
+      },
+      itemBuilder: (context) => const [
+        PopupMenuItem(value: 'editar', child: Text('Editar')),
+        PopupMenuItem(value: 'excluir', child: Text('Excluir')),
+      ],
     );
   }
 }

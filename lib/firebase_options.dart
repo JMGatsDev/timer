@@ -57,6 +57,6 @@ class DefaultFirebaseOptions {
     appId: '1:707111439672:android:0dfb6cc1c34aa63e8b05cd',
     messagingSenderId: '707111439672',
     projectId: 'job-timer-155f8',
-    storageBucket: 'job-timer-155f8.appspot.com',
+    storageBucket: 'job-timer-155f8.firebasestorage.app',
   );
 }

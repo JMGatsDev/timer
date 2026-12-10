@@ -11,7 +11,8 @@ class ProjectDetailState extends Equatable {
     this.projectModel,
   });
 
-  const ProjectDetailState.intial() : this._(status: ProjectDetailStatus.initial);
+  const ProjectDetailState.intial()
+      : this._(status: ProjectDetailStatus.initial);
 
   ProjectDetailState copyWith({
     ProjectDetailStatus? status,

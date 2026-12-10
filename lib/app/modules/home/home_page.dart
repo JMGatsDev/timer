@@ -1,6 +1,9 @@
 import 'package:asuka/asuka.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_modular/flutter_modular.dart';
+import 'package:timer/app/services/auth/auth_service.dart';
 import 'package:timer/app/modules/home/widgets/Header_project_menu.dart';
 import 'package:timer/app/modules/home/widgets/controller/home_controller.dart';
 import 'package:timer/app/modules/home/widgets/project_title.dart';
@@ -20,13 +23,7 @@ class HomePage extends StatelessWidget {
         }
       },
       child: Scaffold(
-        drawer: const Drawer(
-          child: SafeArea(
-            child: ListTile(
-              title: Text('Sair'),
-            ),
-          ),
-        ),
+        drawer: const _UserDrawer(),
         body: SafeArea(
           child: CustomScrollView(
             slivers: [
@@ -71,7 +68,7 @@ class HomePage extends StatelessWidget {
                   return SliverList(
                       delegate: SliverChildListDelegate(projects
                           .map(
-                            (project) => ProjectTitle(projectModel:project),
+                            (project) => ProjectTitle(projectModel: project),
                           )
                           .toList()));
                 },
@@ -79,6 +76,37 @@ class HomePage extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _UserDrawer extends StatelessWidget {
+  const _UserDrawer();
+
+  @override
+  Widget build(BuildContext context) {
+    final user = FirebaseAuth.instance.currentUser;
+    final photo = user?.photoURL;
+    return Drawer(
+      child: ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          UserAccountsDrawerHeader(
+            accountName: Text(user?.displayName ?? ''),
+            accountEmail: Text(user?.email ?? ''),
+            currentAccountPicture: CircleAvatar(
+              backgroundImage: photo != null ? NetworkImage(photo) : null,
+              child: photo == null ? const Icon(Icons.person) : null,
+            ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.logout),
+            title: const Text('Sair'),
+            // a splash escuta authStateChanges e leva para o /login
+            onTap: () => Modular.get<AuthService>().singOut(),
+          ),
+        ],
       ),
     );
   }

@@ -1,43 +1,148 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_modular/flutter_modular.dart';
+import 'package:timer/app/core/ui/format_duration.dart';
+import 'package:timer/app/entities/project_status.dart';
+import 'package:timer/app/modules/project/detail/controller/project_detail_controller.dart';
+import 'package:timer/app/view_model/project_model.dart';
 import 'package:timer/app/view_model/project_task_model.dart';
 
-class ProjectTaskTile extends StatelessWidget {
-    ProjectTaskTile({
-    required this.task
-  });
+class ProjectTaskTile extends StatefulWidget {
+  const ProjectTaskTile(
+      {super.key, required this.task, required this.projectModel});
 
-    final ProjectTaskModel task;
+  final ProjectTaskModel task;
+  final ProjectModel projectModel;
+
+  @override
+  State<ProjectTaskTile> createState() => _ProjectTaskTileState();
+}
+
+class _ProjectTaskTileState extends State<ProjectTaskTile> {
+  Timer? _ticker;
+
+  @override
+  void initState() {
+    super.initState();
+    _syncTicker();
+  }
+
+  @override
+  void didUpdateWidget(covariant ProjectTaskTile oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncTicker();
+  }
+
+  // redesenha a cada segundo só enquanto o cronômetro está rodando
+  void _syncTicker() {
+    final running = widget.task.startedAt != null;
+    if (running && _ticker == null) {
+      _ticker =
+          Timer.periodic(const Duration(seconds: 1), (_) => setState(() {}));
+    } else if (!running) {
+      _ticker?.cancel();
+      _ticker = null;
+    }
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
+
+  String _elapsed(DateTime startedAt) {
+    final d = DateTime.now().difference(startedAt);
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${two(d.inHours)}:${two(d.inMinutes % 60)}:${two(d.inSeconds % 60)}';
+  }
+
+  Future<void> _onMenu(String option) async {
+    final controller = Modular.get<ProjectDetailController>();
+    final task = widget.task;
+    if (option == 'editar') {
+      await Modular.to
+          .pushNamed('/project/task', arguments: (widget.projectModel, task));
+      controller.updateProject();
+    } else if (option == 'excluir') {
+      final confirm = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Excluir task?'),
+          content: Text('"${task.name}" será apagada.'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancelar'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Excluir'),
+            ),
+          ],
+        ),
+      );
+      if (confirm == true) controller.deleteTask(task);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final task = widget.task;
+    final startedAt = task.startedAt;
+    final finished = widget.projectModel.status == ProjectStatus.finalizado;
+    final controller = Modular.get<ProjectDetailController>();
+    final theme = Theme.of(context);
+
     return Container(
-      padding: const EdgeInsets.all(15),
+      padding: const EdgeInsets.only(left: 15),
       margin: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(10),
         color: Colors.grey[200],
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-           Text(task.name),
-          RichText(
-            text:  TextSpan(
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const TextSpan(
-                  text: 'Duração',
-                  style: TextStyle(color: Colors.grey),
-                ),
-                const TextSpan(
-                  text: '   ',
-                ),
-                TextSpan(
-                  text: '${task.duration}',
-                  style: const TextStyle(
-                      fontWeight: FontWeight.bold, color: Colors.black),
-                ),
+                Text(task.name),
+                if (startedAt != null)
+                  Text(
+                    _elapsed(startedAt),
+                    style: TextStyle(
+                        color: theme.primaryColor, fontWeight: FontWeight.bold),
+                  ),
               ],
             ),
           ),
+          Text(
+            formatMinutes(task.duration),
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
+          if (!finished) ...[
+            IconButton(
+              tooltip:
+                  startedAt == null ? 'Iniciar cronômetro' : 'Parar cronômetro',
+              icon: Icon(
+                startedAt == null ? Icons.play_arrow : Icons.stop,
+                color: theme.primaryColor,
+              ),
+              onPressed: () => startedAt == null
+                  ? controller.startTask(task)
+                  : controller.stopTask(task),
+            ),
+            PopupMenuButton<String>(
+              onSelected: _onMenu,
+              itemBuilder: (context) => const [
+                PopupMenuItem(value: 'editar', child: Text('Editar')),
+                PopupMenuItem(value: 'excluir', child: Text('Excluir')),
+              ],
+            ),
+          ] else
+            const SizedBox(width: 15),
         ],
       ),
     );
