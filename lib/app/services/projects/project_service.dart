@@ -2,12 +2,19 @@ import 'package:timer/app/entities/project_status.dart';
 import 'package:timer/app/view_model/project_model.dart';
 import 'package:timer/app/view_model/project_task_model.dart';
 
-
 abstract interface class ProjectService {
   Future<void> register(ProjectModel projectModel);
   Future<List<ProjectModel>> findByStatus(ProjectStatus status);
   Future<ProjectModel> findById(int projectId);
+  Future<void> update(int projectId, String name, int estimate);
+  Future<void> delete(int projectId);
 
   Future<ProjectModel> addTask(int projectId, ProjectTaskModel task);
+  Future<void> updateTask(int taskId, String name, int duration);
+  Future<void> deleteTask(int taskId);
+  Future<void> startTask(int taskId);
+  Future<void> stopTask(int taskId);
+
   Future<void> finish(int projectId);
+  Future<void> reopen(int projectId);
 }

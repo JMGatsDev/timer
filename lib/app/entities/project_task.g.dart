@@ -7,7 +7,7 @@ part of 'project_task.dart';
 // **************************************************************************
 
 // coverage:ignore-file
-// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types, experimental_member_use
 
 extension GetProjectTaskCollection on Isar {
   IsarCollection<ProjectTask> get projectTasks => this.collection();
@@ -31,6 +31,11 @@ const ProjectTaskSchema = CollectionSchema(
       id: 2,
       name: r'name',
       type: IsarType.string,
+    ),
+    r'startedAt': PropertySchema(
+      id: 3,
+      name: r'startedAt',
+      type: IsarType.dateTime,
     )
   },
   estimateSize: _projectTaskEstimateSize,
@@ -44,7 +49,7 @@ const ProjectTaskSchema = CollectionSchema(
   getId: _projectTaskGetId,
   getLinks: _projectTaskGetLinks,
   attach: _projectTaskAttach,
-  version: '3.1.0+1',
+  version: '3.4.1',
 );
 
 int _projectTaskEstimateSize(
@@ -66,6 +71,7 @@ void _projectTaskSerialize(
   writer.writeDateTime(offsets[0], object.created);
   writer.writeLong(offsets[1], object.duration);
   writer.writeString(offsets[2], object.name);
+  writer.writeDateTime(offsets[3], object.startedAt);
 }
 
 ProjectTask _projectTaskDeserialize(
@@ -79,6 +85,7 @@ ProjectTask _projectTaskDeserialize(
   object.duration = reader.readLong(offsets[1]);
   object.id = id;
   object.name = reader.readString(offsets[2]);
+  object.startedAt = reader.readDateTimeOrNull(offsets[3]);
   return object;
 }
 
@@ -95,6 +102,8 @@ P _projectTaskDeserializeProp<P>(
       return (reader.readLong(offset)) as P;
     case 2:
       return (reader.readString(offset)) as P;
+    case 3:
+      return (reader.readDateTimeOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }
@@ -485,6 +494,80 @@ extension ProjectTaskQueryFilter
       ));
     });
   }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
+      startedAtIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'startedAt',
+      ));
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
+      startedAtIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'startedAt',
+      ));
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
+      startedAtEqualTo(DateTime? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'startedAt',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
+      startedAtGreaterThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'startedAt',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
+      startedAtLessThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'startedAt',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
+      startedAtBetween(
+    DateTime? lower,
+    DateTime? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'startedAt',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
 }
 
 extension ProjectTaskQueryObject
@@ -528,6 +611,18 @@ extension ProjectTaskQuerySortBy
   QueryBuilder<ProjectTask, ProjectTask, QAfterSortBy> sortByNameDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'name', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterSortBy> sortByStartedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'startedAt', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterSortBy> sortByStartedAtDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'startedAt', Sort.desc);
     });
   }
 }
@@ -581,6 +676,18 @@ extension ProjectTaskQuerySortThenBy
       return query.addSortBy(r'name', Sort.desc);
     });
   }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterSortBy> thenByStartedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'startedAt', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterSortBy> thenByStartedAtDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'startedAt', Sort.desc);
+    });
+  }
 }
 
 extension ProjectTaskQueryWhereDistinct
@@ -601,6 +708,12 @@ extension ProjectTaskQueryWhereDistinct
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'name', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QDistinct> distinctByStartedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'startedAt');
     });
   }
 }
@@ -628,6 +741,12 @@ extension ProjectTaskQueryProperty
   QueryBuilder<ProjectTask, String, QQueryOperations> nameProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'name');
+    });
+  }
+
+  QueryBuilder<ProjectTask, DateTime?, QQueryOperations> startedAtProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'startedAt');
     });
   }
 }

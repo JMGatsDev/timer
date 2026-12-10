@@ -15,11 +15,16 @@ class ProjectRegisterController extends Cubit<ProjectRegisterStatus> {
       : _projectService = Modular.get<ProjectService>(),
         super(ProjectRegisterStatus.inicial);
 
-  Future<void> register(String name, int estimate) async {
+  Future<void> register(String name, int estimate, {int? projectId}) async {
     emit(ProjectRegisterStatus.loading);
     final String userId = FirebaseAuth.instance.currentUser?.uid ?? '';
 
     try {
+      if (projectId != null) {
+        await _projectService.update(projectId, name, estimate);
+        emit(ProjectRegisterStatus.sucesso);
+        return;
+      }
       final project = ProjectModel(
         name: name,
         estimate: estimate,

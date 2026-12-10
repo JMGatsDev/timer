@@ -3,12 +3,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:timer/app/core/ui/button_with_loader.dart';
 import 'package:timer/app/modules/project/register/controller/project_register_controller.dart';
+import 'package:timer/app/view_model/project_model.dart';
 import 'package:validatorless/validatorless.dart';
 
 class ProjectRegisterPage extends StatefulWidget {
-  const ProjectRegisterPage({super.key, required this.controller});
+  const ProjectRegisterPage(
+      {super.key, required this.controller, this.project});
 
   final ProjectRegisterController controller;
+  // preenchido quando a tela é aberta para editar
+  final ProjectModel? project;
 
   @override
   State<ProjectRegisterPage> createState() => _ProjectRegisterPageState();
@@ -18,6 +22,16 @@ class _ProjectRegisterPageState extends State<ProjectRegisterPage> {
   final _formKey = GlobalKey<FormState>();
   final _nameEC = TextEditingController();
   final _estimateEC = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    final project = widget.project;
+    if (project != null) {
+      _nameEC.text = project.name;
+      _estimateEC.text = '${project.estimate}';
+    }
+  }
 
   @override
   void dispose() {
@@ -34,7 +48,10 @@ class _ProjectRegisterPageState extends State<ProjectRegisterPage> {
       listener: (context, state) {
         switch (state) {
           case ProjectRegisterStatus.sucesso:
-            AsukaSnackbar.success('Projeto criado com sucesso').show();
+            AsukaSnackbar.success(widget.project == null
+                    ? 'Projeto criado com sucesso'
+                    : 'Projeto atualizado')
+                .show();
             Navigator.pop(context);
             break;
           case ProjectRegisterStatus.failure:
@@ -47,9 +64,9 @@ class _ProjectRegisterPageState extends State<ProjectRegisterPage> {
       child: Scaffold(
         backgroundColor: Colors.white,
         appBar: AppBar(
-          title: const Text(
-            'Criar Novo Projeto',
-            style: TextStyle(color: Colors.black),
+          title: Text(
+            widget.project == null ? 'Criar Novo Projeto' : 'Editar Projeto',
+            style: const TextStyle(color: Colors.black),
           ),
           backgroundColor: Colors.white,
           iconTheme: const IconThemeData(color: Colors.black),
@@ -84,15 +101,15 @@ class _ProjectRegisterPageState extends State<ProjectRegisterPage> {
                     ],
                   ),
                 ),
-                 SizedBox(
+                SizedBox(
                   height: screenSize.height * 0.01,
                 ),
                 SizedBox(
                   width: screenSize.width,
                   height: screenSize.height * 0.06,
-                  child: ButtonWithLoader<ProjectRegisterController,ProjectRegisterStatus>(
+                  child: ButtonWithLoader<ProjectRegisterController,
+                      ProjectRegisterStatus>(
                     bloc: widget.controller,
-            
                     selector: (state) => state == ProjectRegisterStatus.loading,
                     label: ('Salvar'),
                     onPressed: () async {
@@ -102,7 +119,8 @@ class _ProjectRegisterPageState extends State<ProjectRegisterPage> {
                         final name = _nameEC.text;
                         final estimate = int.parse(_estimateEC.text);
 
-                        await widget.controller.register(name, estimate);
+                        await widget.controller.register(name, estimate,
+                            projectId: widget.project?.id);
                       }
                     },
                   ),

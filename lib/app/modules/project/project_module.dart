@@ -1,4 +1,3 @@
-
 import 'package:flutter_modular/flutter_modular.dart';
 import 'package:timer/app/modules/project/detail/project_detail_module.dart';
 import 'package:timer/app/modules/project/register/project_register_module.dart';

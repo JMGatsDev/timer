@@ -17,6 +17,6 @@ class AuthServiceImpl implements AuthService {
   @override
   Future<void> singOut() async {
     await FirebaseAuth.instance.signOut();
-    GoogleSignIn().disconnect();
+    await GoogleSignIn().signOut();
   }
 }

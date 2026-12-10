@@ -3,11 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:timer/app/core/ui/button_with_loader.dart';
 import 'package:timer/app/modules/project/task/controller/task_controller.dart';
+import 'package:timer/app/view_model/project_task_model.dart';
 import 'package:validatorless/validatorless.dart';
 
 class TaskPage extends StatefulWidget {
-  const TaskPage({super.key, required this.controller});
+  const TaskPage({super.key, required this.controller, this.task});
   final TaskController controller;
+  // preenchida quando a tela é aberta para editar
+  final ProjectTaskModel? task;
 
   @override
   State<TaskPage> createState() => _TaskPageState();
@@ -17,6 +20,28 @@ class _TaskPageState extends State<TaskPage> {
   final _nameEC = TextEditingController();
   final _durationEC = TextEditingController();
   final _formKey = GlobalKey<FormState>();
+
+  @override
+  void initState() {
+    super.initState();
+    final task = widget.task;
+    if (task != null) {
+      _nameEC.text = task.name;
+      // minutos -> horas, sem zeros sobrando ("1.5", "2")
+      final hours = task.duration / 60;
+      _durationEC.text = hours == hours.roundToDouble()
+          ? '${hours.toInt()}'
+          : hours.toStringAsFixed(2).replaceAll(RegExp(r'0+$'), '');
+    }
+  }
+
+  /// Converte "1,5" ou "1.5" (horas) em minutos; null se inválido.
+  int? _parseMinutes(String text) {
+    final hours = double.tryParse(text.trim().replaceAll(',', '.'));
+    if (hours == null || hours < 0) return null;
+    return (hours * 60).round();
+  }
+
   @override
   void dispose() {
     _nameEC.dispose();
@@ -32,7 +57,10 @@ class _TaskPageState extends State<TaskPage> {
       listener: (context, state) {
         if (state == TaskStatus.success) {
           Navigator.pop(context);
-          AsukaSnackbar.success('Task cirada com sucesso').show();
+          AsukaSnackbar.success(widget.task == null
+                  ? 'Task criada com sucesso'
+                  : 'Task atualizada')
+              .show();
         } else if (state == TaskStatus.failure) {
           AsukaSnackbar.alert('Erro ao salvar task').show();
         }
@@ -42,9 +70,9 @@ class _TaskPageState extends State<TaskPage> {
         appBar: AppBar(
           elevation: 0,
           iconTheme: const IconThemeData(color: Colors.black),
-          title: const Text(
-            'Criar nova task',
-            style: TextStyle(color: Colors.black),
+          title: Text(
+            widget.task == null ? 'Criar nova task' : 'Editar task',
+            style: const TextStyle(color: Colors.black),
           ),
           backgroundColor: Colors.white,
         ),
@@ -59,20 +87,24 @@ class _TaskPageState extends State<TaskPage> {
                   decoration: const InputDecoration(
                     label: Text('Nome da task'),
                   ),
-                  validator: Validatorless.required('Nome obrigatorio'),
+                  validator: Validatorless.required('Nome obrigatório'),
                 ),
                 SizedBox(
                   height: screenSize.height * 0.01,
                 ),
                 TextFormField(
-                  keyboardType: TextInputType.number,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
                   controller: _durationEC,
                   decoration: const InputDecoration(
-                    label: Text('Duração'),
+                    label: Text('Duração em horas (ex.: 1,5)'),
+                    helperText: 'Use 0 para marcar o tempo com o cronômetro',
                   ),
                   validator: Validatorless.multiple([
-                    Validatorless.required('Duração Obrigatoria'),
-                    Validatorless.number('Somente números')
+                    Validatorless.required('Duração obrigatória'),
+                    (value) => _parseMinutes(value ?? '') == null
+                        ? 'Informe as horas, ex.: 2 ou 1,5'
+                        : null,
                   ]),
                 ),
                 SizedBox(
@@ -88,8 +120,8 @@ class _TaskPageState extends State<TaskPage> {
                       final formValid =
                           _formKey.currentState?.validate() ?? false;
                       if (formValid) {
-                        final duration = int.parse(_durationEC.text);
-                        widget.controller.register(_nameEC.text, duration);
+                        final minutes = _parseMinutes(_durationEC.text)!;
+                        widget.controller.register(_nameEC.text, minutes);
                       }
                     },
                     label: 'Salvar',

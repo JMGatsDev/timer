@@ -1,4 +1,3 @@
-
 part of 'login_controller.dart';
 
 enum LoginStatus {
@@ -17,8 +16,6 @@ class LoginState extends Equatable {
 
   @override
   List<Object?> get props => [status, errorMassage];
-
-
 
   LoginState copyWith({
     LoginStatus? status,

@@ -3,7 +3,7 @@ import 'dart:developer';
 import 'package:timer/app/core/database/database.dart';
 import 'package:timer/app/core/exceptions/failure.dart';
 import 'package:timer/app/entities/project.dart';
-import 'package:isar/isar.dart';
+import 'package:isar_community/isar.dart';
 import 'package:timer/app/entities/project_status.dart';
 import 'package:timer/app/entities/project_task.dart';
 import './project_repository.dart';
@@ -29,10 +29,14 @@ class ProjectRepositoryImpl implements ProjectRepository {
   }
 
   @override
-  Future<List<Project>> findByStatus(ProjectStatus status) async {
+  Future<List<Project>> findByStatus(
+      ProjectStatus status, String userId) async {
     final connection = await _dataBase.openConnection();
-    final projects =
-        await connection.projects.filter().statusEqualTo(status).findAll();
+    final projects = await connection.projects
+        .filter()
+        .statusEqualTo(status)
+        .userIdEqualTo(userId)
+        .findAll();
 
     return projects;
   }
@@ -63,17 +67,66 @@ class ProjectRepositoryImpl implements ProjectRepository {
   }
 
   @override
-  Future<void> finish(int projectId) async {
+  Future<void> finish(int projectId) =>
+      _setStatus(projectId, ProjectStatus.finalizado);
+
+  @override
+  Future<void> reopen(int projectId) =>
+      _setStatus(projectId, ProjectStatus.emAndamento);
+
+  Future<void> _setStatus(int projectId, ProjectStatus status) async {
     try {
       final connection = await _dataBase.openConnection();
       final project = await findById(projectId);
-      project.status = ProjectStatus.finalizado;
-      await connection.writeTxn(() => connection.projects.put(
-            project,
-          ));
+      project.status = status;
+      await connection.writeTxn(() => connection.projects.put(project));
     } on IsarError catch (e, s) {
       log(e.message, error: e, stackTrace: s);
-      throw Failure(message: 'Erro ao finalizar projeto');
+      throw Failure(message: 'Erro ao alterar status do projeto');
     }
+  }
+
+  @override
+  Future<void> update(int projectId, String name, int estimate) async {
+    final connection = await _dataBase.openConnection();
+    final project = await findById(projectId);
+    project
+      ..name = name
+      ..estimate = estimate;
+    await connection.writeTxn(() => connection.projects.put(project));
+  }
+
+  @override
+  Future<void> delete(int projectId) async {
+    final connection = await _dataBase.openConnection();
+    final project = await findById(projectId);
+    await project.tasks.load();
+    final taskIds = project.tasks.map((t) => t.id).toList();
+    await connection.writeTxn(() async {
+      await connection.projectTasks.deleteAll(taskIds);
+      await connection.projects.delete(projectId);
+    });
+  }
+
+  @override
+  Future<ProjectTask> findTaskById(int taskId) async {
+    final connection = await _dataBase.openConnection();
+    final task = await connection.projectTasks.get(taskId);
+    if (task == null) {
+      throw Failure(message: 'Task não encontrada');
+    }
+    return task;
+  }
+
+  @override
+  Future<void> saveTask(ProjectTask task) async {
+    final connection = await _dataBase.openConnection();
+    await connection.writeTxn(() => connection.projectTasks.put(task));
+  }
+
+  @override
+  Future<void> deleteTask(int taskId) async {
+    final connection = await _dataBase.openConnection();
+    await connection.writeTxn(() => connection.projectTasks.delete(taskId));
   }
 }

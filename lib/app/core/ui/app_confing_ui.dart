@@ -18,7 +18,7 @@ class AppConfingUi {
 
   static final ThemeData theme = ThemeData(
     useMaterial3: false,
-    primarySwatch:_primarySwatch,
+    primarySwatch: _primarySwatch,
     primaryColor: const Color(0XFF0066B0),
     primaryColorLight: const Color(0XFF219FFF),
     brightness: Brightness.light,
@@ -36,7 +36,6 @@ class AppConfingUi {
         ),
         labelStyle: TextStyle(color: Colors.black)),
     elevatedButtonTheme: ElevatedButtonThemeData(
-
       style: ElevatedButton.styleFrom(
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(10),

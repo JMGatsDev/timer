@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:timer/app/entities/project.dart';
 import 'package:timer/app/entities/project_status.dart';
 import 'package:timer/app/entities/project_task.dart';
@@ -27,7 +28,8 @@ class ProjectServiceImpl implements ProjectService {
 
   @override
   Future<List<ProjectModel>> findByStatus(ProjectStatus status) async {
-    final projects = await _projectRepository.findByStatus(status);
+    final userId = FirebaseAuth.instance.currentUser?.uid ?? '';
+    final projects = await _projectRepository.findByStatus(status, userId);
     return projects.map(ProjectModel.fromEntity).toList();
   }
 
@@ -47,7 +49,49 @@ class ProjectServiceImpl implements ProjectService {
 
     return ProjectModel.fromEntity(project);
   }
-  
+
   @override
   Future<void> finish(int projectId) => _projectRepository.finish(projectId);
+
+  @override
+  Future<void> reopen(int projectId) => _projectRepository.reopen(projectId);
+
+  @override
+  Future<void> update(int projectId, String name, int estimate) =>
+      _projectRepository.update(projectId, name, estimate);
+
+  @override
+  Future<void> delete(int projectId) => _projectRepository.delete(projectId);
+
+  @override
+  Future<void> updateTask(int taskId, String name, int duration) async {
+    final task = await _projectRepository.findTaskById(taskId);
+    task
+      ..name = name
+      ..duration = duration;
+    await _projectRepository.saveTask(task);
+  }
+
+  @override
+  Future<void> deleteTask(int taskId) => _projectRepository.deleteTask(taskId);
+
+  @override
+  Future<void> startTask(int taskId) async {
+    final task = await _projectRepository.findTaskById(taskId);
+    task.startedAt ??= DateTime.now();
+    await _projectRepository.saveTask(task);
+  }
+
+  @override
+  Future<void> stopTask(int taskId) async {
+    final task = await _projectRepository.findTaskById(taskId);
+    final startedAt = task.startedAt;
+    if (startedAt == null) return;
+    final seconds = DateTime.now().difference(startedAt).inSeconds;
+    // minuto iniciado conta como minuto inteiro
+    task
+      ..duration += (seconds / 60).ceil()
+      ..startedAt = null;
+    await _projectRepository.saveTask(task);
+  }
 }

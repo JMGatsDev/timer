@@ -12,7 +12,7 @@ class HomeState extends Equatable {
   final HomeStatus status;
   final ProjectStatus projectFilter;
 
- const HomeState._(
+  const HomeState._(
       {required this.projects,
       required this.status,
       required this.projectFilter});

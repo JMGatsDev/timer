@@ -2,7 +2,7 @@
   "project_info": {
     "project_number": "707111439672",
     "project_id": "job-timer-155f8",
-    "storage_bucket": "job-timer-155f8.appspot.com"
+    "storage_bucket": "job-timer-155f8.firebasestorage.app"
   },
   "client": [
     {
@@ -14,11 +14,19 @@
       },
       "oauth_client": [
         {
-          "client_id": "707111439672-jd3vl3d60uve4ud4skv5pimtaghnv4l1.apps.googleusercontent.com",
+          "client_id": "707111439672-jc3isnp413k76ltu1fo55001a0gi6d23.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.example.timer",
             "certificate_hash": "73a03a47f27cc40c67c9dc2c59cd276aaaae92f4"
+          }
+        },
+        {
+          "client_id": "707111439672-oi6d5trbei2n6ka8e95abp401a9r97vh.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.timer",
+            "certificate_hash": "453c3603a668da7a88efb263dd505ebba534136c"
           }
         },
         {
