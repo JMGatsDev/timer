@@ -12,6 +12,13 @@ class Project {
   @enumerated
   late ProjectStatus status;
   late int estimate;
+  // valor da hora em reais (null = não informado)
+  double? hourlyRate;
+  String? client;
+  String? description;
+  // cor ARGB do projeto (null = padrão)
+  int? color;
+  DateTime? deadline;
   final tasks = IsarLinks<ProjectTask>();
   late String userId;
 }

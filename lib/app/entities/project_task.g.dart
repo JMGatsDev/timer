@@ -22,20 +22,30 @@ const ProjectTaskSchema = CollectionSchema(
       name: r'created',
       type: IsarType.dateTime,
     ),
-    r'duration': PropertySchema(
+    r'done': PropertySchema(
       id: 1,
+      name: r'done',
+      type: IsarType.bool,
+    ),
+    r'duration': PropertySchema(
+      id: 2,
       name: r'duration',
       type: IsarType.long,
     ),
     r'name': PropertySchema(
-      id: 2,
+      id: 3,
       name: r'name',
       type: IsarType.string,
     ),
-    r'startedAt': PropertySchema(
-      id: 3,
-      name: r'startedAt',
-      type: IsarType.dateTime,
+    r'note': PropertySchema(
+      id: 4,
+      name: r'note',
+      type: IsarType.string,
+    ),
+    r'tags': PropertySchema(
+      id: 5,
+      name: r'tags',
+      type: IsarType.stringList,
     )
   },
   estimateSize: _projectTaskEstimateSize,
@@ -44,7 +54,14 @@ const ProjectTaskSchema = CollectionSchema(
   deserializeProp: _projectTaskDeserializeProp,
   idName: r'id',
   indexes: {},
-  links: {},
+  links: {
+    r'sessions': LinkSchema(
+      id: -6164861126559116064,
+      name: r'sessions',
+      target: r'TaskSession',
+      single: false,
+    )
+  },
   embeddedSchemas: {},
   getId: _projectTaskGetId,
   getLinks: _projectTaskGetLinks,
@@ -59,6 +76,24 @@ int _projectTaskEstimateSize(
 ) {
   var bytesCount = offsets.last;
   bytesCount += 3 + object.name.length * 3;
+  {
+    final value = object.note;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final list = object.tags;
+    if (list != null) {
+      bytesCount += 3 + list.length * 3;
+      {
+        for (var i = 0; i < list.length; i++) {
+          final value = list[i];
+          bytesCount += value.length * 3;
+        }
+      }
+    }
+  }
   return bytesCount;
 }
 
@@ -69,9 +104,11 @@ void _projectTaskSerialize(
   Map<Type, List<int>> allOffsets,
 ) {
   writer.writeDateTime(offsets[0], object.created);
-  writer.writeLong(offsets[1], object.duration);
-  writer.writeString(offsets[2], object.name);
-  writer.writeDateTime(offsets[3], object.startedAt);
+  writer.writeBool(offsets[1], object.done);
+  writer.writeLong(offsets[2], object.duration);
+  writer.writeString(offsets[3], object.name);
+  writer.writeString(offsets[4], object.note);
+  writer.writeStringList(offsets[5], object.tags);
 }
 
 ProjectTask _projectTaskDeserialize(
@@ -82,10 +119,12 @@ ProjectTask _projectTaskDeserialize(
 ) {
   final object = ProjectTask();
   object.created = reader.readDateTime(offsets[0]);
-  object.duration = reader.readLong(offsets[1]);
+  object.done = reader.readBool(offsets[1]);
+  object.duration = reader.readLong(offsets[2]);
   object.id = id;
-  object.name = reader.readString(offsets[2]);
-  object.startedAt = reader.readDateTimeOrNull(offsets[3]);
+  object.name = reader.readString(offsets[3]);
+  object.note = reader.readStringOrNull(offsets[4]);
+  object.tags = reader.readStringList(offsets[5]);
   return object;
 }
 
@@ -99,11 +138,15 @@ P _projectTaskDeserializeProp<P>(
     case 0:
       return (reader.readDateTime(offset)) as P;
     case 1:
-      return (reader.readLong(offset)) as P;
+      return (reader.readBool(offset)) as P;
     case 2:
-      return (reader.readString(offset)) as P;
+      return (reader.readLong(offset)) as P;
     case 3:
-      return (reader.readDateTimeOrNull(offset)) as P;
+      return (reader.readString(offset)) as P;
+    case 4:
+      return (reader.readStringOrNull(offset)) as P;
+    case 5:
+      return (reader.readStringList(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }
@@ -114,12 +157,14 @@ Id _projectTaskGetId(ProjectTask object) {
 }
 
 List<IsarLinkBase<dynamic>> _projectTaskGetLinks(ProjectTask object) {
-  return [];
+  return [object.sessions];
 }
 
 void _projectTaskAttach(
     IsarCollection<dynamic> col, Id id, ProjectTask object) {
   object.id = id;
+  object.sessions
+      .attach(col, col.isar.collection<TaskSession>(), r'sessions', id);
 }
 
 extension ProjectTaskQueryWhereSort
@@ -252,6 +297,16 @@ extension ProjectTaskQueryFilter
         includeLower: includeLower,
         upper: upper,
         includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition> doneEqualTo(
+      bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'done',
+        value: value,
       ));
     });
   }
@@ -495,77 +550,392 @@ extension ProjectTaskQueryFilter
     });
   }
 
-  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
-      startedAtIsNull() {
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition> noteIsNull() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'startedAt',
+        property: r'note',
       ));
     });
   }
 
   QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
-      startedAtIsNotNull() {
+      noteIsNotNull() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'startedAt',
+        property: r'note',
       ));
     });
   }
 
-  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
-      startedAtEqualTo(DateTime? value) {
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition> noteEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'startedAt',
+        property: r'note',
         value: value,
+        caseSensitive: caseSensitive,
       ));
     });
   }
 
-  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
-      startedAtGreaterThan(
-    DateTime? value, {
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition> noteGreaterThan(
+    String? value, {
     bool include = false,
+    bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.greaterThan(
         include: include,
-        property: r'startedAt',
+        property: r'note',
         value: value,
+        caseSensitive: caseSensitive,
       ));
     });
   }
 
-  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
-      startedAtLessThan(
-    DateTime? value, {
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition> noteLessThan(
+    String? value, {
     bool include = false,
+    bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.lessThan(
         include: include,
-        property: r'startedAt',
+        property: r'note',
         value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition> noteBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'note',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition> noteStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'note',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition> noteEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'note',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition> noteContains(
+      String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'note',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition> noteMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'note',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition> noteIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'note',
+        value: '',
       ));
     });
   }
 
   QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
-      startedAtBetween(
-    DateTime? lower,
-    DateTime? upper, {
+      noteIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'note',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition> tagsIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'tags',
+      ));
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
+      tagsIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'tags',
+      ));
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
+      tagsElementEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'tags',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
+      tagsElementGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'tags',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
+      tagsElementLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'tags',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
+      tagsElementBetween(
+    String lower,
+    String upper, {
     bool includeLower = true,
     bool includeUpper = true,
+    bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.between(
-        property: r'startedAt',
+        property: r'tags',
         lower: lower,
         includeLower: includeLower,
         upper: upper,
         includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
       ));
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
+      tagsElementStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'tags',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
+      tagsElementEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'tags',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
+      tagsElementContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'tags',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
+      tagsElementMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'tags',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
+      tagsElementIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'tags',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
+      tagsElementIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'tags',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
+      tagsLengthEqualTo(int length) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'tags',
+        length,
+        true,
+        length,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition> tagsIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'tags',
+        0,
+        true,
+        0,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
+      tagsIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'tags',
+        0,
+        false,
+        999999,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
+      tagsLengthLessThan(
+    int length, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'tags',
+        0,
+        true,
+        length,
+        include,
+      );
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
+      tagsLengthGreaterThan(
+    int length, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'tags',
+        length,
+        include,
+        999999,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
+      tagsLengthBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'tags',
+        lower,
+        includeLower,
+        upper,
+        includeUpper,
+      );
     });
   }
 }
@@ -574,7 +944,68 @@ extension ProjectTaskQueryObject
     on QueryBuilder<ProjectTask, ProjectTask, QFilterCondition> {}
 
 extension ProjectTaskQueryLinks
-    on QueryBuilder<ProjectTask, ProjectTask, QFilterCondition> {}
+    on QueryBuilder<ProjectTask, ProjectTask, QFilterCondition> {
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition> sessions(
+      FilterQuery<TaskSession> q) {
+    return QueryBuilder.apply(this, (query) {
+      return query.link(q, r'sessions');
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
+      sessionsLengthEqualTo(int length) {
+    return QueryBuilder.apply(this, (query) {
+      return query.linkLength(r'sessions', length, true, length, true);
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
+      sessionsIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.linkLength(r'sessions', 0, true, 0, true);
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
+      sessionsIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.linkLength(r'sessions', 0, false, 999999, true);
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
+      sessionsLengthLessThan(
+    int length, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.linkLength(r'sessions', 0, true, length, include);
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
+      sessionsLengthGreaterThan(
+    int length, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.linkLength(r'sessions', length, include, 999999, true);
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
+      sessionsLengthBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.linkLength(
+          r'sessions', lower, includeLower, upper, includeUpper);
+    });
+  }
+}
 
 extension ProjectTaskQuerySortBy
     on QueryBuilder<ProjectTask, ProjectTask, QSortBy> {
@@ -587,6 +1018,18 @@ extension ProjectTaskQuerySortBy
   QueryBuilder<ProjectTask, ProjectTask, QAfterSortBy> sortByCreatedDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'created', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterSortBy> sortByDone() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'done', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterSortBy> sortByDoneDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'done', Sort.desc);
     });
   }
 
@@ -614,15 +1057,15 @@ extension ProjectTaskQuerySortBy
     });
   }
 
-  QueryBuilder<ProjectTask, ProjectTask, QAfterSortBy> sortByStartedAt() {
+  QueryBuilder<ProjectTask, ProjectTask, QAfterSortBy> sortByNote() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'startedAt', Sort.asc);
+      return query.addSortBy(r'note', Sort.asc);
     });
   }
 
-  QueryBuilder<ProjectTask, ProjectTask, QAfterSortBy> sortByStartedAtDesc() {
+  QueryBuilder<ProjectTask, ProjectTask, QAfterSortBy> sortByNoteDesc() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'startedAt', Sort.desc);
+      return query.addSortBy(r'note', Sort.desc);
     });
   }
 }
@@ -638,6 +1081,18 @@ extension ProjectTaskQuerySortThenBy
   QueryBuilder<ProjectTask, ProjectTask, QAfterSortBy> thenByCreatedDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'created', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterSortBy> thenByDone() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'done', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterSortBy> thenByDoneDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'done', Sort.desc);
     });
   }
 
@@ -677,15 +1132,15 @@ extension ProjectTaskQuerySortThenBy
     });
   }
 
-  QueryBuilder<ProjectTask, ProjectTask, QAfterSortBy> thenByStartedAt() {
+  QueryBuilder<ProjectTask, ProjectTask, QAfterSortBy> thenByNote() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'startedAt', Sort.asc);
+      return query.addSortBy(r'note', Sort.asc);
     });
   }
 
-  QueryBuilder<ProjectTask, ProjectTask, QAfterSortBy> thenByStartedAtDesc() {
+  QueryBuilder<ProjectTask, ProjectTask, QAfterSortBy> thenByNoteDesc() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'startedAt', Sort.desc);
+      return query.addSortBy(r'note', Sort.desc);
     });
   }
 }
@@ -695,6 +1150,12 @@ extension ProjectTaskQueryWhereDistinct
   QueryBuilder<ProjectTask, ProjectTask, QDistinct> distinctByCreated() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'created');
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QDistinct> distinctByDone() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'done');
     });
   }
 
@@ -711,9 +1172,16 @@ extension ProjectTaskQueryWhereDistinct
     });
   }
 
-  QueryBuilder<ProjectTask, ProjectTask, QDistinct> distinctByStartedAt() {
+  QueryBuilder<ProjectTask, ProjectTask, QDistinct> distinctByNote(
+      {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'startedAt');
+      return query.addDistinctBy(r'note', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QDistinct> distinctByTags() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'tags');
     });
   }
 }
@@ -732,6 +1200,12 @@ extension ProjectTaskQueryProperty
     });
   }
 
+  QueryBuilder<ProjectTask, bool, QQueryOperations> doneProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'done');
+    });
+  }
+
   QueryBuilder<ProjectTask, int, QQueryOperations> durationProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'duration');
@@ -744,9 +1218,15 @@ extension ProjectTaskQueryProperty
     });
   }
 
-  QueryBuilder<ProjectTask, DateTime?, QQueryOperations> startedAtProperty() {
+  QueryBuilder<ProjectTask, String?, QQueryOperations> noteProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'startedAt');
+      return query.addPropertyName(r'note');
+    });
+  }
+
+  QueryBuilder<ProjectTask, List<String>?, QQueryOperations> tagsProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'tags');
     });
   }
 }
