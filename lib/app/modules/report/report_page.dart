@@ -1,6 +1,12 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:asuka/asuka.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:timer/app/core/ui/format_duration.dart';
 import 'package:timer/app/entities/project_status.dart';
 import 'package:timer/app/services/projects/project_service.dart';
@@ -56,6 +62,41 @@ class _ReportPageState extends State<ReportPage> {
 
   String _two(int n) => n.toString().padLeft(2, '0');
 
+  String _date(DateTime d) => '${_two(d.day)}/${_two(d.month)}/${d.year}';
+  String _time(DateTime d) => '${_two(d.hour)}:${_two(d.minute)}';
+
+  /// Gera o CSV (separador ";" e BOM, para abrir certo no Excel) e abre o compartilhamento.
+  Future<void> _exportCsv(List<List<String>> rows, String period) async {
+    try {
+      String cell(String v) => '"${v.replaceAll('"', '""')}"';
+      final lines = [
+        [
+          'Data',
+          'Início',
+          'Fim',
+          'Projeto',
+          'Cliente',
+          'Task',
+          'Etiquetas',
+          'Minutos',
+          'Valor (R\$)'
+        ],
+        ...rows,
+      ].map((r) => r.map(cell).join(';')).join('\r\n');
+      final dir = await getTemporaryDirectory();
+      final name =
+          'job_timer_${period.replaceAll(RegExp(r'[^0-9]+'), '-')}.csv';
+      final file = File('${dir.path}/$name');
+      await file.writeAsString('\uFEFF$lines', encoding: utf8);
+      await SharePlus.instance.share(ShareParams(
+        files: [XFile(file.path, mimeType: 'text/csv')],
+        subject: 'Horas - $period',
+      ));
+    } catch (e) {
+      AsukaSnackbar.alert('Erro ao exportar o relatório').show();
+    }
+  }
+
   String _periodLabel(DateTime start, DateTime end) {
     if (_monthly) return '${_two(start.month)}/${start.year}';
     final last = end.subtract(const Duration(days: 1));
@@ -72,6 +113,9 @@ class _ReportPageState extends State<ReportPage> {
     // segundos por dia e por projeto no período
     final perDay = List.filled(days, 0);
     final perProject = <ProjectModel, int>{};
+    final perTag = <String, int>{};
+    // linhas do CSV: uma por sessão do período
+    final rows = <List<String>>[];
     for (final project in projects ?? <ProjectModel>[]) {
       for (final task in project.tasks) {
         for (final s in task.sessions) {
@@ -83,6 +127,25 @@ class _ReportPageState extends State<ReportPage> {
               .inDays;
           perDay[day] += s.seconds;
           perProject[project] = (perProject[project] ?? 0) + s.seconds;
+          for (final tag in task.tags) {
+            perTag[tag] = (perTag[tag] ?? 0) + s.seconds;
+          }
+          final rate = project.hourlyRate;
+          rows.add([
+            _date(s.start),
+            _time(s.start),
+            _time(s.end!),
+            project.name,
+            project.client ?? '',
+            task.name,
+            task.tags.join(', '),
+            '${s.seconds ~/ 60}',
+            rate == null
+                ? ''
+                : (s.seconds / 3600 * rate)
+                    .toStringAsFixed(2)
+                    .replaceAll('.', ','),
+          ]);
         }
       }
     }
@@ -92,7 +155,18 @@ class _ReportPageState extends State<ReportPage> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Resumo')),
+      appBar: AppBar(
+        title: const Text('Resumo'),
+        actions: [
+          IconButton(
+            tooltip: 'Exportar CSV',
+            icon: const Icon(Icons.share),
+            onPressed: rows.isEmpty
+                ? null
+                : () => _exportCsv(rows, _periodLabel(start, end)),
+          ),
+        ],
+      ),
       body: projects == null
           ? const Center(child: CircularProgressIndicator.adaptive())
           : ListView(
@@ -206,6 +280,19 @@ class _ReportPageState extends State<ReportPage> {
                       trailing: Text(formatMinutes(e.value ~/ 60),
                           style: const TextStyle(fontWeight: FontWeight.bold)),
                     ),
+                if (perTag.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  Text('Por etiqueta', style: theme.textTheme.titleMedium),
+                  for (final e
+                      in perTag.entries.toList()
+                        ..sort((a, b) => b.value.compareTo(a.value)))
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      dense: true,
+                      title: Text('#${e.key}'),
+                      trailing: Text(formatMinutes(e.value ~/ 60)),
+                    ),
+                ],
               ],
             ),
     );
