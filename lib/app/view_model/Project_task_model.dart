@@ -26,8 +26,9 @@ class ProjectTaskModel {
     return ProjectTaskModel(
       id: task.id,
       name: task.name,
-      duration:
-          task.duration + sessions.fold(0, (total, s) => total + s.minutes),
+      // soma os segundos e só depois converte: segundos soltos não viram minuto
+      duration: task.duration +
+          sessions.fold(0, (total, s) => total + s.seconds) ~/ 60,
       startedAt: running?.start,
       sessions: sessions,
     );

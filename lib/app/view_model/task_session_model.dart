@@ -9,9 +9,8 @@ class TaskSessionModel {
 
   bool get running => end == null;
 
-  /// Minutos da sessão; minuto iniciado conta como inteiro.
-  int get minutes =>
-      end == null ? 0 : (end!.difference(start).inSeconds / 60).ceil();
+  /// Segundos da sessão (0 enquanto roda).
+  int get seconds => end == null ? 0 : end!.difference(start).inSeconds;
 
   factory TaskSessionModel.fromEntity(TaskSession s) =>
       TaskSessionModel(id: s.id, start: s.start, end: s.end);

@@ -49,7 +49,7 @@ class _TaskSessionsPageState extends State<TaskSessionsPage> {
       builder: (context) => AlertDialog(
         title: const Text('Excluir sessão?'),
         content: Text(
-            '${_formatDay(session.start)}, ${formatMinutes(session.minutes)} serão removidos da task.'),
+            '${_formatDay(session.start)}, ${formatSeconds(session.seconds)} serão removidos da task.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -117,7 +117,7 @@ class _TaskSessionsPageState extends State<TaskSessionsPage> {
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(s.running ? '' : formatMinutes(s.minutes),
+                            Text(s.running ? '' : formatSeconds(s.seconds),
                                 style: const TextStyle(
                                     fontWeight: FontWeight.bold)),
                             if (!_readOnly && !s.running)
