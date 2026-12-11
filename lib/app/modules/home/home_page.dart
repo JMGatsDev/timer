@@ -42,6 +42,40 @@ class HomePage extends StatelessWidget {
                 delegate: HeaderProjectMenu(controller: controller),
                 pinned: true,
               ),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 0, 10, 0),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          onChanged: controller.search,
+                          decoration: const InputDecoration(
+                            prefixIcon: Icon(Icons.search),
+                            hintText: 'Buscar por nome ou cliente',
+                            isDense: true,
+                          ),
+                        ),
+                      ),
+                      BlocSelector<HomeController, HomeState, ProjectSort>(
+                        bloc: controller,
+                        selector: (state) => state.sort,
+                        builder: (context, sort) =>
+                            PopupMenuButton<ProjectSort>(
+                          tooltip: 'Ordenar: ${sort.label}',
+                          icon: const Icon(Icons.sort),
+                          initialValue: sort,
+                          onSelected: controller.sortBy,
+                          itemBuilder: (context) => [
+                            for (final s in ProjectSort.values)
+                              PopupMenuItem(value: s, child: Text(s.label)),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
               BlocSelector<HomeController, HomeState, bool>(
                 bloc: controller,
                 selector: (state) => state.status == HomeStatus.loading,
@@ -62,7 +96,7 @@ class HomePage extends StatelessWidget {
               BlocBuilder<HomeController, HomeState>(
                 bloc: controller,
                 builder: (context, state) {
-                  final projects = state.projects;
+                  final projects = state.visibleProjects;
                   if (projects.isEmpty && state.status == HomeStatus.complete) {
                     return SliverFillRemaining(
                       hasScrollBody: false,
@@ -70,10 +104,17 @@ class HomePage extends StatelessWidget {
                         padding: const EdgeInsets.all(32),
                         child: Center(
                           child: Text(
-                            state.projectFilter == ProjectStatus.emAndamento
-                                ? 'Nenhum projeto em andamento.\n'
-                                    'Toque em "Novo Projeto" para começar.'
-                                : 'Nenhum projeto finalizado ainda.',
+                            state.projects.isNotEmpty
+                                ? 'Nenhum projeto encontrado.'
+                                : switch (state.projectFilter) {
+                                    ProjectStatus.emAndamento =>
+                                      'Nenhum projeto em andamento.\n'
+                                          'Toque em "Novo Projeto" para começar.',
+                                    ProjectStatus.finalizado =>
+                                      'Nenhum projeto finalizado ainda.',
+                                    ProjectStatus.pausado =>
+                                      'Nenhum projeto pausado.',
+                                  },
                             textAlign: TextAlign.center,
                             style: const TextStyle(color: Colors.grey),
                           ),

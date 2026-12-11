@@ -50,4 +50,8 @@ class HomeController extends Cubit<HomeState> {
   }
 
   void updateList() => filter(state.projectFilter);
+
+  void search(String query) => emit(state.copyWith(query: query));
+
+  void sortBy(ProjectSort sort) => emit(state.copyWith(sort: sort));
 }
