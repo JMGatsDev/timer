@@ -12,6 +12,10 @@ class ProjectModel {
     required this.tasks,
     required this.userId,
     this.hourlyRate,
+    this.client,
+    this.description,
+    this.color,
+    this.deadline,
   });
   final int? id;
   final String name;
@@ -19,6 +23,20 @@ class ProjectModel {
   final ProjectStatus status;
   final String userId;
   final double? hourlyRate;
+  final String? client;
+  final String? description;
+  final int? color;
+  final DateTime? deadline;
+
+  /// Dias até o prazo (negativo = vencido); null sem prazo.
+  int? get daysToDeadline {
+    final d = deadline;
+    if (d == null) return null;
+    final now = DateTime.now();
+    return DateTime(d.year, d.month, d.day)
+        .difference(DateTime(now.year, now.month, now.day))
+        .inDays;
+  }
 
   final List<ProjectTaskModel> tasks;
 
@@ -31,6 +49,10 @@ class ProjectModel {
         tasks: project.tasks.map(ProjectTaskModel.fromEntity).toList(),
         userId: project.userId,
         hourlyRate: project.hourlyRate,
+        client: project.client,
+        description: project.description,
+        color: project.color,
+        deadline: project.deadline,
         id: project.id);
   }
 }

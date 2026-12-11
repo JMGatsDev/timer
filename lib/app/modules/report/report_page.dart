@@ -29,8 +29,8 @@ class _ReportPageState extends State<ReportPage> {
 
   Future<void> _load() async {
     final projects = [
-      ...await _service.findByStatus(ProjectStatus.emAndamento),
-      ...await _service.findByStatus(ProjectStatus.finalizado),
+      for (final status in ProjectStatus.values)
+        ...await _service.findByStatus(status),
     ];
     if (mounted) setState(() => _projects = projects);
   }

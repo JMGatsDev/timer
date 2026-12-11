@@ -75,6 +75,10 @@ class ProjectRepositoryImpl implements ProjectRepository {
   Future<void> reopen(int projectId) =>
       _setStatus(projectId, ProjectStatus.emAndamento);
 
+  @override
+  Future<void> pause(int projectId) =>
+      _setStatus(projectId, ProjectStatus.pausado);
+
   Future<void> _setStatus(int projectId, ProjectStatus status) async {
     try {
       final connection = await _dataBase.openConnection();
@@ -88,14 +92,17 @@ class ProjectRepositoryImpl implements ProjectRepository {
   }
 
   @override
-  Future<void> update(
-      int projectId, String name, int estimate, double? hourlyRate) async {
+  Future<void> update(Project data) async {
     final connection = await _dataBase.openConnection();
-    final project = await findById(projectId);
+    final project = await findById(data.id);
     project
-      ..name = name
-      ..estimate = estimate
-      ..hourlyRate = hourlyRate;
+      ..name = data.name
+      ..estimate = data.estimate
+      ..hourlyRate = data.hourlyRate
+      ..client = data.client
+      ..description = data.description
+      ..color = data.color
+      ..deadline = data.deadline;
     await connection.writeTxn(() => connection.projects.put(project));
   }
 

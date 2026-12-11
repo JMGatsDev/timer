@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:timer/app/core/ui/format_duration.dart';
 import 'package:timer/app/core/ui/job_timer_icons_icons.dart';
+import 'package:timer/app/core/ui/project_colors.dart';
 import 'package:timer/app/entities/project_status.dart';
 import 'package:timer/app/modules/project/detail/controller/project_detail_controller.dart';
 import 'package:timer/app/modules/project/detail/widgets/project_detail_appbar.dart';
@@ -69,6 +70,7 @@ class ProjectDetailPage extends StatelessWidget {
                   totalTask: totalTask,
                 ),
               ),
+              _ProjectInfo(projectModel: projectModel),
               if (projectModel.hourlyRate != null)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 20),
@@ -133,6 +135,47 @@ class ProjectDetailPage extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Cliente, prazo e descrição do projeto, quando informados.
+class _ProjectInfo extends StatelessWidget {
+  const _ProjectInfo({required this.projectModel});
+  final ProjectModel projectModel;
+
+  @override
+  Widget build(BuildContext context) {
+    final client = projectModel.client;
+    final description = projectModel.description;
+    final deadline = projectModel.deadline;
+    final days = projectModel.daysToDeadline;
+    final finished = projectModel.status == ProjectStatus.finalizado;
+    if (client == null && description == null && deadline == null) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (client != null)
+            Text('Cliente: $client',
+                style: const TextStyle(fontWeight: FontWeight.bold)),
+          if (deadline != null && days != null)
+            Text(
+              'Prazo: ${formatDate(deadline)}'
+              '${finished ? '' : ' (${deadlineLabel(days)})'}',
+              style: TextStyle(
+                  color: finished ? Colors.grey.shade700 : deadlineColor(days)),
+            ),
+          if (description != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(description),
+            ),
+        ],
+      ),
     );
   }
 }

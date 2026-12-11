@@ -56,6 +56,9 @@ class ProjectDetailController extends Cubit<ProjectDetailState> {
     }
   }
 
+  Future<void> pauseProject() =>
+      _run(() => _projectService.pause(state.projectModel!.id!));
+
   Future<void> reopenProject() =>
       _run(() => _projectService.reopen(state.projectModel!.id!));
 

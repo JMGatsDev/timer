@@ -91,7 +91,8 @@ class _ProjectTaskTileState extends State<ProjectTaskTile> {
   Widget build(BuildContext context) {
     final task = widget.task;
     final startedAt = task.startedAt;
-    final finished = widget.projectModel.status == ProjectStatus.finalizado;
+    // pausado ou finalizado: sem cronômetro nem edição
+    final finished = widget.projectModel.status != ProjectStatus.emAndamento;
     final controller = Modular.get<ProjectDetailController>();
     final theme = Theme.of(context);
 

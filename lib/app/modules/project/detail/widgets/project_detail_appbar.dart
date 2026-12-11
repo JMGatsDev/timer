@@ -35,9 +35,10 @@ class ProjectDetailAppbar extends SliverAppBar {
                         children: [
                           Text('${projectModel.tasks.length} Tasks'),
                           Visibility(
-                              visible: projectModel.status !=
-                                  ProjectStatus.finalizado,
-                              replacement: const Text('Projeto finalizado'),
+                              visible: projectModel.status ==
+                                  ProjectStatus.emAndamento,
+                              replacement: Text(
+                                  'Projeto ${projectModel.status.label.toLowerCase()}'),
                               child: _NewTasks(
                                 projectModel: projectModel,
                               )),
@@ -92,7 +93,11 @@ class _ProjectMenu extends StatelessWidget {
     final controller = Modular.get<ProjectDetailController>();
     return PopupMenuButton<String>(
       onSelected: (option) async {
-        if (option == 'editar') {
+        if (option == 'pausar') {
+          controller.pauseProject();
+        } else if (option == 'retomar') {
+          controller.reopenProject();
+        } else if (option == 'editar') {
           await Modular.to
               .pushNamed('/project/register', arguments: projectModel);
           controller.updateProject();
@@ -122,9 +127,13 @@ class _ProjectMenu extends StatelessWidget {
           }
         }
       },
-      itemBuilder: (context) => const [
-        PopupMenuItem(value: 'editar', child: Text('Editar')),
-        PopupMenuItem(value: 'excluir', child: Text('Excluir')),
+      itemBuilder: (context) => [
+        if (projectModel.status == ProjectStatus.emAndamento)
+          const PopupMenuItem(value: 'pausar', child: Text('Pausar projeto')),
+        if (projectModel.status == ProjectStatus.pausado)
+          const PopupMenuItem(value: 'retomar', child: Text('Retomar projeto')),
+        const PopupMenuItem(value: 'editar', child: Text('Editar')),
+        const PopupMenuItem(value: 'excluir', child: Text('Excluir')),
       ],
     );
   }

@@ -7,8 +7,9 @@ abstract interface class ProjectRepository {
   Future<void> register(Project project);
   Future<List<Project>> findByStatus(ProjectStatus status, String userId);
   Future<Project> findById(int projectId);
-  Future<void> update(
-      int projectId, String name, int estimate, double? hourlyRate);
+
+  /// Atualiza os campos editáveis do projeto com o id de [data].
+  Future<void> update(Project data);
   Future<void> delete(int projectId);
 
   Future<Project> addTask(int projectId, ProjectTask task);
@@ -23,4 +24,5 @@ abstract interface class ProjectRepository {
 
   Future<void> finish(int projectId);
   Future<void> reopen(int projectId);
+  Future<void> pause(int projectId);
 }

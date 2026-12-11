@@ -21,16 +21,20 @@ class ProjectServiceImpl implements ProjectService {
   final TimerNotification _timerNotification;
 
   @override
-  Future<void> register(ProjectModel projectModel) async {
-    final project = Project()
-      ..id = projectModel.id!
-      ..name = projectModel.name
-      ..status = projectModel.status
-      ..estimate = projectModel.estimate
-      ..hourlyRate = projectModel.hourlyRate
-      ..userId = projectModel.userId;
-    await _projectRepository.register(project);
-  }
+  Future<void> register(ProjectModel projectModel) =>
+      _projectRepository.register(_toEntity(projectModel));
+
+  Project _toEntity(ProjectModel m) => Project()
+    ..id = m.id!
+    ..name = m.name
+    ..status = m.status
+    ..estimate = m.estimate
+    ..hourlyRate = m.hourlyRate
+    ..client = m.client
+    ..description = m.description
+    ..color = m.color
+    ..deadline = m.deadline
+    ..userId = m.userId;
 
   @override
   Future<List<ProjectModel>> findByStatus(ProjectStatus status) async {
@@ -65,10 +69,7 @@ class ProjectServiceImpl implements ProjectService {
   @override
   Future<void> finish(int projectId) async {
     // projeto finalizado esconde o botão de parar: encerra os cronômetros antes
-    final project = await findById(projectId);
-    for (final task in project.tasks) {
-      if (task.startedAt != null) await stopTask(task.id!);
-    }
+    await _stopRunning(projectId);
     await _projectRepository.finish(projectId);
   }
 
@@ -76,9 +77,22 @@ class ProjectServiceImpl implements ProjectService {
   Future<void> reopen(int projectId) => _projectRepository.reopen(projectId);
 
   @override
-  Future<void> update(
-          int projectId, String name, int estimate, double? hourlyRate) =>
-      _projectRepository.update(projectId, name, estimate, hourlyRate);
+  Future<void> update(ProjectModel projectModel) =>
+      _projectRepository.update(_toEntity(projectModel));
+
+  @override
+  Future<void> pause(int projectId) async {
+    // pausado também esconde o botão de parar
+    await _stopRunning(projectId);
+    await _projectRepository.pause(projectId);
+  }
+
+  Future<void> _stopRunning(int projectId) async {
+    final project = await findById(projectId);
+    for (final task in project.tasks) {
+      if (task.startedAt != null) await stopTask(task.id!);
+    }
+  }
 
   @override
   Future<void> delete(int projectId) async {

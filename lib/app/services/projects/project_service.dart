@@ -6,8 +6,7 @@ abstract interface class ProjectService {
   Future<void> register(ProjectModel projectModel);
   Future<List<ProjectModel>> findByStatus(ProjectStatus status);
   Future<ProjectModel> findById(int projectId);
-  Future<void> update(
-      int projectId, String name, int estimate, double? hourlyRate);
+  Future<void> update(ProjectModel projectModel);
   Future<void> delete(int projectId);
 
   Future<ProjectModel> addTask(int projectId, ProjectTaskModel task);
@@ -20,4 +19,5 @@ abstract interface class ProjectService {
 
   Future<void> finish(int projectId);
   Future<void> reopen(int projectId);
+  Future<void> pause(int projectId);
 }
