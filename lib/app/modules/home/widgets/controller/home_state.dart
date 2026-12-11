@@ -17,19 +17,24 @@ enum ProjectSort {
   const ProjectSort(this.label);
 }
 
+typedef LastTask = ({ProjectModel project, ProjectTaskModel task});
+
 class HomeState extends Equatable {
   final List<ProjectModel> projects;
   final HomeStatus status;
   final ProjectStatus projectFilter;
   final String query;
   final ProjectSort sort;
+  // task para "continuar": a que está rodando ou a última usada
+  final LastTask? last;
 
   const HomeState._(
       {required this.projects,
       required this.status,
       required this.projectFilter,
       required this.query,
-      required this.sort});
+      required this.sort,
+      this.last});
 
   HomeState.initial()
       : this._(
@@ -71,7 +76,8 @@ class HomeState extends Equatable {
   }
 
   @override
-  List<Object?> get props => [projects, status, projectFilter, query, sort];
+  List<Object?> get props =>
+      [projects, status, projectFilter, query, sort, last];
 
   HomeState copyWith({
     List<ProjectModel>? projects,
@@ -79,6 +85,7 @@ class HomeState extends Equatable {
     ProjectStatus? projectFilter,
     String? query,
     ProjectSort? sort,
+    LastTask? Function()? last,
   }) {
     return HomeState._(
       projects: projects ?? this.projects,
@@ -86,6 +93,7 @@ class HomeState extends Equatable {
       projectFilter: projectFilter ?? this.projectFilter,
       query: query ?? this.query,
       sort: sort ?? this.sort,
+      last: last != null ? last() : this.last,
     );
   }
 }
