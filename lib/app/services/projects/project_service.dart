@@ -22,4 +22,7 @@ abstract interface class ProjectService {
   Future<void> finish(int projectId);
   Future<void> reopen(int projectId);
   Future<void> pause(int projectId);
+
+  /// Reagenda (ou cancela) os avisos de prazo de todos os projetos.
+  Future<void> syncDeadlines();
 }

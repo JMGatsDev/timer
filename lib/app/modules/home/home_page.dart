@@ -76,6 +76,15 @@ class HomePage extends StatelessWidget {
                   ),
                 ),
               ),
+              BlocSelector<HomeController, HomeState, LastTask?>(
+                bloc: controller,
+                selector: (state) => state.last,
+                builder: (context, last) => SliverToBoxAdapter(
+                  child: last == null
+                      ? const SizedBox.shrink()
+                      : _LastTaskCard(last: last, controller: controller),
+                ),
+              ),
               BlocSelector<HomeController, HomeState, bool>(
                 bloc: controller,
                 selector: (state) => state.status == HomeStatus.loading,
@@ -166,12 +175,52 @@ class _UserDrawer extends StatelessWidget {
             },
           ),
           ListTile(
+            leading: const Icon(Icons.settings),
+            title: const Text('Configurações'),
+            onTap: () {
+              Navigator.pop(context);
+              Modular.to.pushNamed('/settings/');
+            },
+          ),
+          ListTile(
             leading: const Icon(Icons.logout),
             title: const Text('Sair'),
             // a splash escuta authStateChanges e leva para o /login
             onTap: () => Modular.get<AuthService>().singOut(),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Atalho para retomar (ou parar) a última task usada.
+class _LastTaskCard extends StatelessWidget {
+  const _LastTaskCard({required this.last, required this.controller});
+  final LastTask last;
+  final HomeController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final running = last.task.startedAt != null;
+    final color = Theme.of(context).primaryColor;
+    return Card(
+      margin: const EdgeInsets.fromLTRB(10, 10, 10, 0),
+      child: ListTile(
+        leading: Icon(running ? Icons.timer : Icons.history, color: color),
+        title: Text(running ? 'Cronômetro rodando' : 'Continuar de onde parou'),
+        subtitle: Text('${last.task.name} · ${last.project.name}',
+            maxLines: 1, overflow: TextOverflow.ellipsis),
+        trailing: IconButton(
+          tooltip: running ? 'Parar' : 'Continuar',
+          icon: Icon(running ? Icons.stop : Icons.play_arrow, color: color),
+          onPressed: controller.toggleLast,
+        ),
+        onTap: () async {
+          await Modular.to
+              .pushNamed('/project/detail', arguments: last.project);
+          controller.updateList();
+        },
       ),
     );
   }

@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:timer/app/core/notifications/timer_notification.dart';
+import 'package:timer/app/core/settings/app_settings.dart';
 import 'package:timer/app/entities/project.dart';
 import 'package:timer/app/entities/project_status.dart';
 import 'package:timer/app/entities/project_task.dart';
@@ -14,15 +15,46 @@ class ProjectServiceImpl implements ProjectService {
   ProjectServiceImpl({
     required ProjectRepository projectRepository,
     required TimerNotification timerNotification,
+    required AppSettings settings,
   })  : _projectRepository = projectRepository,
-        _timerNotification = timerNotification;
+        _timerNotification = timerNotification,
+        _settings = settings;
+
+  final AppSettings _settings;
+
+  /// Agenda o aviso de prazo só para projeto em andamento com prazo; senão cancela.
+  Future<void> _syncDeadline(ProjectModel p) async {
+    final deadline = p.deadline;
+    if (deadline != null &&
+        p.status == ProjectStatus.emAndamento &&
+        await _settings.deadlineAlerts) {
+      await _timerNotification.scheduleDeadline(p.id!, p.name, deadline);
+    } else {
+      await _timerNotification.cancelDeadline(p.id!);
+    }
+  }
+
+  Future<void> _syncDeadlineById(int projectId) async =>
+      _syncDeadline(await findById(projectId));
+
+  @override
+  Future<void> syncDeadlines() async {
+    for (final status in ProjectStatus.values) {
+      for (final p in await findByStatus(status)) {
+        await _syncDeadline(p);
+      }
+    }
+  }
 
   final ProjectRepository _projectRepository;
   final TimerNotification _timerNotification;
 
   @override
-  Future<void> register(ProjectModel projectModel) =>
-      _projectRepository.register(_toEntity(projectModel));
+  Future<void> register(ProjectModel projectModel) async {
+    final project = _toEntity(projectModel);
+    await _projectRepository.register(project);
+    await _syncDeadlineById(project.id);
+  }
 
   Project _toEntity(ProjectModel m) => Project()
     ..id = m.id!
@@ -73,20 +105,27 @@ class ProjectServiceImpl implements ProjectService {
     // projeto finalizado esconde o botão de parar: encerra os cronômetros antes
     await _stopRunning(projectId);
     await _projectRepository.finish(projectId);
+    await _syncDeadlineById(projectId);
   }
 
   @override
-  Future<void> reopen(int projectId) => _projectRepository.reopen(projectId);
+  Future<void> reopen(int projectId) async {
+    await _projectRepository.reopen(projectId);
+    await _syncDeadlineById(projectId);
+  }
 
   @override
-  Future<void> update(ProjectModel projectModel) =>
-      _projectRepository.update(_toEntity(projectModel));
+  Future<void> update(ProjectModel projectModel) async {
+    await _projectRepository.update(_toEntity(projectModel));
+    await _syncDeadlineById(projectModel.id!);
+  }
 
   @override
   Future<void> pause(int projectId) async {
     // pausado também esconde o botão de parar
     await _stopRunning(projectId);
     await _projectRepository.pause(projectId);
+    await _syncDeadlineById(projectId);
   }
 
   Future<void> _stopRunning(int projectId) async {
@@ -102,6 +141,7 @@ class ProjectServiceImpl implements ProjectService {
     for (final task in project.tasks) {
       await _timerNotification.cancel(task.id!);
     }
+    await _timerNotification.cancelDeadline(projectId);
     await _projectRepository.delete(projectId);
   }
 
