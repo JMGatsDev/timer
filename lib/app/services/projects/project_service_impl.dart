@@ -62,7 +62,14 @@ class ProjectServiceImpl implements ProjectService {
   }
 
   @override
-  Future<void> finish(int projectId) => _projectRepository.finish(projectId);
+  Future<void> finish(int projectId) async {
+    // projeto finalizado esconde o botão de parar: encerra os cronômetros antes
+    final project = await findById(projectId);
+    for (final task in project.tasks) {
+      if (task.startedAt != null) await stopTask(task.id!);
+    }
+    await _projectRepository.finish(projectId);
+  }
 
   @override
   Future<void> reopen(int projectId) => _projectRepository.reopen(projectId);
