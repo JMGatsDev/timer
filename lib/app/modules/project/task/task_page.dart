@@ -47,6 +47,7 @@ class _TaskPageState extends State<TaskPage> {
   @override
   Widget build(BuildContext context) {
     final screenSize = MediaQuery.of(context).size;
+    final scheme = Theme.of(context).colorScheme;
     return BlocListener<TaskController, TaskStatus>(
       bloc: widget.controller,
       listener: (context, state) {
@@ -61,15 +62,15 @@ class _TaskPageState extends State<TaskPage> {
         }
       },
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: scheme.surface,
         appBar: AppBar(
           elevation: 0,
-          iconTheme: const IconThemeData(color: Colors.black),
+          iconTheme: IconThemeData(color: scheme.onSurface),
           title: Text(
             widget.task == null ? 'Criar nova task' : 'Editar task',
-            style: const TextStyle(color: Colors.black),
+            style: TextStyle(color: scheme.onSurface),
           ),
-          backgroundColor: Colors.white,
+          backgroundColor: scheme.surface,
         ),
         body: Form(
           key: _formKey,

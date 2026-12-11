@@ -70,13 +70,14 @@ class _TaskSessionsPageState extends State<TaskSessionsPage> {
   @override
   Widget build(BuildContext context) {
     final sessions = _task.sessions;
+    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: scheme.surface,
       appBar: AppBar(
         elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.black),
-        backgroundColor: Colors.white,
-        title: Text(_task.name, style: const TextStyle(color: Colors.black)),
+        iconTheme: IconThemeData(color: scheme.onSurface),
+        backgroundColor: scheme.surface,
+        title: Text(_task.name, style: TextStyle(color: scheme.onSurface)),
       ),
       floatingActionButton: _readOnly
           ? null

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
+import 'package:timer/app/core/ui/app_confing_ui.dart';
 import 'package:timer/app/core/ui/format_duration.dart';
 import 'package:timer/app/entities/project_status.dart';
 import 'package:timer/app/modules/project/detail/controller/project_detail_controller.dart';
@@ -100,7 +101,7 @@ class _ProjectTaskTileState extends State<ProjectTaskTile> {
       margin: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(10),
-        color: Colors.grey[200],
+        color: AppConfingUi.softGrey(context),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(10),

@@ -92,6 +92,7 @@ class _ProjectRegisterPageState extends State<ProjectRegisterPage> {
   @override
   Widget build(BuildContext context) {
     const gap = SizedBox(height: 12);
+    final scheme = Theme.of(context).colorScheme;
     return BlocListener<ProjectRegisterController, ProjectRegisterStatus>(
       bloc: widget.controller,
       listener: (context, state) {
@@ -111,14 +112,14 @@ class _ProjectRegisterPageState extends State<ProjectRegisterPage> {
         }
       },
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: scheme.surface,
         appBar: AppBar(
           title: Text(
             widget.project == null ? 'Criar Novo Projeto' : 'Editar Projeto',
-            style: const TextStyle(color: Colors.black),
+            style: TextStyle(color: scheme.onSurface),
           ),
-          backgroundColor: Colors.white,
-          iconTheme: const IconThemeData(color: Colors.black),
+          backgroundColor: scheme.surface,
+          iconTheme: IconThemeData(color: scheme.onSurface),
           elevation: 0,
         ),
         body: Form(

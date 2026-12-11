@@ -18,7 +18,7 @@ class HeaderProjectMenu extends SliverPersistentHeaderDelegate {
         return Container(
           height: constraints.maxHeight,
           padding: const EdgeInsets.all(10),
-          color: Colors.white,
+          color: Theme.of(context).scaffoldBackgroundColor,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
+import 'package:timer/app/core/ui/app_confing_ui.dart';
 import 'package:timer/app/core/ui/format_duration.dart';
 import 'package:timer/app/core/ui/job_timer_icons_icons.dart';
 import 'package:timer/app/core/ui/project_colors.dart';
@@ -27,7 +28,7 @@ class ProjectTitle extends StatelessWidget {
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
               color: projectModel.color == null
-                  ? Colors.grey[300]!
+                  ? AppConfingUi.softGrey(context)
                   : Color(projectModel.color!),
               width: 4),
         ),
@@ -62,7 +63,7 @@ class _ProjectProgress extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: Colors.grey[300],
+        color: AppConfingUi.softGrey(context),
         borderRadius: BorderRadius.circular(5),
       ),
       child: Row(
@@ -70,7 +71,7 @@ class _ProjectProgress extends StatelessWidget {
           Expanded(
               child: LinearProgressIndicator(
             value: percent,
-            backgroundColor: Colors.grey[400],
+            backgroundColor: AppConfingUi.softGrey(context, darker: true),
             color: color,
           )),
           Padding(
