@@ -21,7 +21,7 @@ class ProjectModel {
   final List<ProjectTaskModel> tasks;
 
   factory ProjectModel.fromEntity(Project project) {
-    project.tasks.loadSync;
+    project.tasks.loadSync();
     return ProjectModel(
         name: project.name,
         estimate: project.estimate,

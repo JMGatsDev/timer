@@ -10,10 +10,12 @@ abstract interface class ProjectService {
   Future<void> delete(int projectId);
 
   Future<ProjectModel> addTask(int projectId, ProjectTaskModel task);
-  Future<void> updateTask(int taskId, String name, int duration);
+  Future<void> updateTask(int taskId, String name);
   Future<void> deleteTask(int taskId);
   Future<void> startTask(int taskId);
   Future<void> stopTask(int taskId);
+  Future<void> addSession(int taskId, DateTime start, DateTime end);
+  Future<void> deleteSession(int sessionId);
 
   Future<void> finish(int projectId);
   Future<void> reopen(int projectId);

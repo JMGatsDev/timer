@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_modular/flutter_modular.dart';
+import 'package:timer/app/core/notifications/timer_notification.dart';
 import 'package:timer/app/entities/project_status.dart';
 import 'package:timer/app/services/projects/project_service.dart';
 import 'package:timer/app/view_model/project_model.dart';
@@ -11,7 +12,18 @@ part 'home_state.dart';
 class HomeController extends Cubit<HomeState> {
   HomeController()
       : _projectService = Modular.get<ProjectService>(),
-        super(HomeState.initial());
+        super(HomeState.initial()) {
+    // pausa pela notificação pode chegar depois da lista carregada
+    _timerNotification.changes.addListener(updateList);
+  }
+
+  final _timerNotification = Modular.get<TimerNotification>();
+
+  @override
+  Future<void> close() {
+    _timerNotification.changes.removeListener(updateList);
+    return super.close();
+  }
 
   final ProjectService _projectService;
 

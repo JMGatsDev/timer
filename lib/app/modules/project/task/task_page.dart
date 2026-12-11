@@ -2,6 +2,7 @@ import 'package:asuka/asuka.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:timer/app/core/ui/button_with_loader.dart';
+import 'package:timer/app/core/ui/format_duration.dart';
 import 'package:timer/app/modules/project/task/controller/task_controller.dart';
 import 'package:timer/app/view_model/project_task_model.dart';
 import 'package:validatorless/validatorless.dart';
@@ -27,19 +28,7 @@ class _TaskPageState extends State<TaskPage> {
     final task = widget.task;
     if (task != null) {
       _nameEC.text = task.name;
-      // minutos -> horas, sem zeros sobrando ("1.5", "2")
-      final hours = task.duration / 60;
-      _durationEC.text = hours == hours.roundToDouble()
-          ? '${hours.toInt()}'
-          : hours.toStringAsFixed(2).replaceAll(RegExp(r'0+$'), '');
     }
-  }
-
-  /// Converte "1,5" ou "1.5" (horas) em minutos; null se inválido.
-  int? _parseMinutes(String text) {
-    final hours = double.tryParse(text.trim().replaceAll(',', '.'));
-    if (hours == null || hours < 0) return null;
-    return (hours * 60).round();
   }
 
   @override
@@ -92,21 +81,23 @@ class _TaskPageState extends State<TaskPage> {
                 SizedBox(
                   height: screenSize.height * 0.01,
                 ),
-                TextFormField(
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                  controller: _durationEC,
-                  decoration: const InputDecoration(
-                    label: Text('Duração em horas (ex.: 1,5)'),
-                    helperText: 'Use 0 para marcar o tempo com o cronômetro',
+                if (widget.task == null) ...[
+                  TextFormField(
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
+                    controller: _durationEC,
+                    decoration: const InputDecoration(
+                      label: Text('Duração em horas (ex.: 1,5)'),
+                      helperText: 'Use 0 para marcar o tempo com o cronômetro',
+                    ),
+                    validator: Validatorless.multiple([
+                      Validatorless.required('Duração obrigatória'),
+                      (value) => parseHoursToMinutes(value ?? '') == null
+                          ? 'Informe as horas, ex.: 2 ou 1,5'
+                          : null,
+                    ]),
                   ),
-                  validator: Validatorless.multiple([
-                    Validatorless.required('Duração obrigatória'),
-                    (value) => _parseMinutes(value ?? '') == null
-                        ? 'Informe as horas, ex.: 2 ou 1,5'
-                        : null,
-                  ]),
-                ),
+                ],
                 SizedBox(
                   height: screenSize.height * 0.01,
                 ),
@@ -120,7 +111,10 @@ class _TaskPageState extends State<TaskPage> {
                       final formValid =
                           _formKey.currentState?.validate() ?? false;
                       if (formValid) {
-                        final minutes = _parseMinutes(_durationEC.text)!;
+                        // na edição só o nome muda; o tempo fica nas sessões
+                        final minutes = widget.task == null
+                            ? parseHoursToMinutes(_durationEC.text)!
+                            : 0;
                         widget.controller.register(_nameEC.text, minutes);
                       }
                     },

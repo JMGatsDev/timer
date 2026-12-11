@@ -1,4 +1,5 @@
 import 'package:flutter_modular/flutter_modular.dart';
+import 'package:timer/app/core/notifications/timer_notification.dart';
 import 'package:timer/app/core/database/database.dart';
 import 'package:timer/app/core/database/database_impl.dart';
 import 'package:timer/app/modules/home/home_module.dart';
@@ -17,6 +18,7 @@ class AppModule extends Module {
   void binds(Injector i) {
     [
       i.addLazySingleton<AuthService>(AuthServiceImpl.new),
+      i.addLazySingleton<TimerNotification>(TimerNotification.new),
       i.addLazySingleton<Database>(DatabaseImpl.new),
       i.addLazySingleton<ProjectRepository>(ProjectRepositoryImpl.new),
       i.addLazySingleton<ProjectService>(ProjectServiceImpl.new)

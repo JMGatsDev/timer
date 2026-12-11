@@ -96,54 +96,66 @@ class _ProjectTaskTileState extends State<ProjectTaskTile> {
     final theme = Theme.of(context);
 
     return Container(
-      padding: const EdgeInsets.only(left: 15),
       margin: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(10),
         color: Colors.grey[200],
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(task.name),
-                if (startedAt != null)
-                  Text(
-                    _elapsed(startedAt),
-                    style: TextStyle(
-                        color: theme.primaryColor, fontWeight: FontWeight.bold),
-                  ),
-              ],
-            ),
-          ),
-          Text(
-            formatMinutes(task.duration),
-            style: const TextStyle(fontWeight: FontWeight.bold),
-          ),
-          if (!finished) ...[
-            IconButton(
-              tooltip:
-                  startedAt == null ? 'Iniciar cronômetro' : 'Parar cronômetro',
-              icon: Icon(
-                startedAt == null ? Icons.play_arrow : Icons.stop,
-                color: theme.primaryColor,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: () async {
+          await Modular.to.pushNamed('/project/task/sessions',
+              arguments: (widget.projectModel, task));
+          controller.updateProject();
+        },
+        child: Padding(
+          padding: const EdgeInsets.only(left: 15),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(task.name),
+                    if (startedAt != null)
+                      Text(
+                        _elapsed(startedAt),
+                        style: TextStyle(
+                            color: theme.primaryColor,
+                            fontWeight: FontWeight.bold),
+                      ),
+                  ],
+                ),
               ),
-              onPressed: () => startedAt == null
-                  ? controller.startTask(task)
-                  : controller.stopTask(task),
-            ),
-            PopupMenuButton<String>(
-              onSelected: _onMenu,
-              itemBuilder: (context) => const [
-                PopupMenuItem(value: 'editar', child: Text('Editar')),
-                PopupMenuItem(value: 'excluir', child: Text('Excluir')),
-              ],
-            ),
-          ] else
-            const SizedBox(width: 15),
-        ],
+              Text(
+                formatMinutes(task.duration),
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              if (!finished) ...[
+                IconButton(
+                  tooltip: startedAt == null
+                      ? 'Iniciar cronômetro'
+                      : 'Parar cronômetro',
+                  icon: Icon(
+                    startedAt == null ? Icons.play_arrow : Icons.stop,
+                    color: theme.primaryColor,
+                  ),
+                  onPressed: () => startedAt == null
+                      ? controller.startTask(task)
+                      : controller.stopTask(task),
+                ),
+                PopupMenuButton<String>(
+                  onSelected: _onMenu,
+                  itemBuilder: (context) => const [
+                    PopupMenuItem(value: 'editar', child: Text('Editar')),
+                    PopupMenuItem(value: 'excluir', child: Text('Excluir')),
+                  ],
+                ),
+              ] else
+                const SizedBox(width: 15, height: 48),
+            ],
+          ),
+        ),
       ),
     );
   }

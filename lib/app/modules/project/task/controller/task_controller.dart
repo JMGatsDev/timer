@@ -28,7 +28,7 @@ class TaskController extends Cubit<TaskStatus> {
       emit(TaskStatus.loading);
       final task = _task;
       if (task != null) {
-        await _projectService.updateTask(task.id!, name, duration);
+        await _projectService.updateTask(task.id!, name);
       } else {
         await _projectService.addTask(_projectModel.id!,
             ProjectTaskModel(duration: duration, name: name));

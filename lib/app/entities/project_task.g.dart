@@ -31,11 +31,6 @@ const ProjectTaskSchema = CollectionSchema(
       id: 2,
       name: r'name',
       type: IsarType.string,
-    ),
-    r'startedAt': PropertySchema(
-      id: 3,
-      name: r'startedAt',
-      type: IsarType.dateTime,
     )
   },
   estimateSize: _projectTaskEstimateSize,
@@ -44,7 +39,14 @@ const ProjectTaskSchema = CollectionSchema(
   deserializeProp: _projectTaskDeserializeProp,
   idName: r'id',
   indexes: {},
-  links: {},
+  links: {
+    r'sessions': LinkSchema(
+      id: -6164861126559116064,
+      name: r'sessions',
+      target: r'TaskSession',
+      single: false,
+    )
+  },
   embeddedSchemas: {},
   getId: _projectTaskGetId,
   getLinks: _projectTaskGetLinks,
@@ -71,7 +73,6 @@ void _projectTaskSerialize(
   writer.writeDateTime(offsets[0], object.created);
   writer.writeLong(offsets[1], object.duration);
   writer.writeString(offsets[2], object.name);
-  writer.writeDateTime(offsets[3], object.startedAt);
 }
 
 ProjectTask _projectTaskDeserialize(
@@ -85,7 +86,6 @@ ProjectTask _projectTaskDeserialize(
   object.duration = reader.readLong(offsets[1]);
   object.id = id;
   object.name = reader.readString(offsets[2]);
-  object.startedAt = reader.readDateTimeOrNull(offsets[3]);
   return object;
 }
 
@@ -102,8 +102,6 @@ P _projectTaskDeserializeProp<P>(
       return (reader.readLong(offset)) as P;
     case 2:
       return (reader.readString(offset)) as P;
-    case 3:
-      return (reader.readDateTimeOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }
@@ -114,12 +112,14 @@ Id _projectTaskGetId(ProjectTask object) {
 }
 
 List<IsarLinkBase<dynamic>> _projectTaskGetLinks(ProjectTask object) {
-  return [];
+  return [object.sessions];
 }
 
 void _projectTaskAttach(
     IsarCollection<dynamic> col, Id id, ProjectTask object) {
   object.id = id;
+  object.sessions
+      .attach(col, col.isar.collection<TaskSession>(), r'sessions', id);
 }
 
 extension ProjectTaskQueryWhereSort
@@ -494,87 +494,74 @@ extension ProjectTaskQueryFilter
       ));
     });
   }
-
-  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
-      startedAtIsNull() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'startedAt',
-      ));
-    });
-  }
-
-  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
-      startedAtIsNotNull() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'startedAt',
-      ));
-    });
-  }
-
-  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
-      startedAtEqualTo(DateTime? value) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'startedAt',
-        value: value,
-      ));
-    });
-  }
-
-  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
-      startedAtGreaterThan(
-    DateTime? value, {
-    bool include = false,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'startedAt',
-        value: value,
-      ));
-    });
-  }
-
-  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
-      startedAtLessThan(
-    DateTime? value, {
-    bool include = false,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'startedAt',
-        value: value,
-      ));
-    });
-  }
-
-  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
-      startedAtBetween(
-    DateTime? lower,
-    DateTime? upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'startedAt',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
-    });
-  }
 }
 
 extension ProjectTaskQueryObject
     on QueryBuilder<ProjectTask, ProjectTask, QFilterCondition> {}
 
 extension ProjectTaskQueryLinks
-    on QueryBuilder<ProjectTask, ProjectTask, QFilterCondition> {}
+    on QueryBuilder<ProjectTask, ProjectTask, QFilterCondition> {
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition> sessions(
+      FilterQuery<TaskSession> q) {
+    return QueryBuilder.apply(this, (query) {
+      return query.link(q, r'sessions');
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
+      sessionsLengthEqualTo(int length) {
+    return QueryBuilder.apply(this, (query) {
+      return query.linkLength(r'sessions', length, true, length, true);
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
+      sessionsIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.linkLength(r'sessions', 0, true, 0, true);
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
+      sessionsIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.linkLength(r'sessions', 0, false, 999999, true);
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
+      sessionsLengthLessThan(
+    int length, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.linkLength(r'sessions', 0, true, length, include);
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
+      sessionsLengthGreaterThan(
+    int length, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.linkLength(r'sessions', length, include, 999999, true);
+    });
+  }
+
+  QueryBuilder<ProjectTask, ProjectTask, QAfterFilterCondition>
+      sessionsLengthBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.linkLength(
+          r'sessions', lower, includeLower, upper, includeUpper);
+    });
+  }
+}
 
 extension ProjectTaskQuerySortBy
     on QueryBuilder<ProjectTask, ProjectTask, QSortBy> {
@@ -611,18 +598,6 @@ extension ProjectTaskQuerySortBy
   QueryBuilder<ProjectTask, ProjectTask, QAfterSortBy> sortByNameDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'name', Sort.desc);
-    });
-  }
-
-  QueryBuilder<ProjectTask, ProjectTask, QAfterSortBy> sortByStartedAt() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'startedAt', Sort.asc);
-    });
-  }
-
-  QueryBuilder<ProjectTask, ProjectTask, QAfterSortBy> sortByStartedAtDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'startedAt', Sort.desc);
     });
   }
 }
@@ -676,18 +651,6 @@ extension ProjectTaskQuerySortThenBy
       return query.addSortBy(r'name', Sort.desc);
     });
   }
-
-  QueryBuilder<ProjectTask, ProjectTask, QAfterSortBy> thenByStartedAt() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'startedAt', Sort.asc);
-    });
-  }
-
-  QueryBuilder<ProjectTask, ProjectTask, QAfterSortBy> thenByStartedAtDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'startedAt', Sort.desc);
-    });
-  }
 }
 
 extension ProjectTaskQueryWhereDistinct
@@ -708,12 +671,6 @@ extension ProjectTaskQueryWhereDistinct
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'name', caseSensitive: caseSensitive);
-    });
-  }
-
-  QueryBuilder<ProjectTask, ProjectTask, QDistinct> distinctByStartedAt() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'startedAt');
     });
   }
 }
@@ -741,12 +698,6 @@ extension ProjectTaskQueryProperty
   QueryBuilder<ProjectTask, String, QQueryOperations> nameProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'name');
-    });
-  }
-
-  QueryBuilder<ProjectTask, DateTime?, QQueryOperations> startedAtProperty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'startedAt');
     });
   }
 }

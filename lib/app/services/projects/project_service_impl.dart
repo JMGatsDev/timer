@@ -1,7 +1,9 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:timer/app/core/notifications/timer_notification.dart';
 import 'package:timer/app/entities/project.dart';
 import 'package:timer/app/entities/project_status.dart';
 import 'package:timer/app/entities/project_task.dart';
+import 'package:timer/app/entities/task_session.dart';
 import 'package:timer/app/repositories/projects/project_repository.dart';
 import 'package:timer/app/view_model/project_model.dart';
 
@@ -11,9 +13,12 @@ import './project_service.dart';
 class ProjectServiceImpl implements ProjectService {
   ProjectServiceImpl({
     required ProjectRepository projectRepository,
-  }) : _projectRepository = projectRepository;
+    required TimerNotification timerNotification,
+  })  : _projectRepository = projectRepository,
+        _timerNotification = timerNotification;
 
   final ProjectRepository _projectRepository;
+  final TimerNotification _timerNotification;
 
   @override
   Future<void> register(ProjectModel projectModel) async {
@@ -43,9 +48,15 @@ class ProjectServiceImpl implements ProjectService {
   Future<ProjectModel> addTask(int projectId, ProjectTaskModel task) async {
     final projectTask = ProjectTask()
       ..name = task.name
-      ..duration = task.duration;
+      ..duration = 0;
 
     final project = await _projectRepository.addTask(projectId, projectTask);
+    // tempo informado no cadastro vira uma sessão que termina agora
+    if (task.duration > 0) {
+      final end = DateTime.now();
+      await addSession(
+          projectTask.id, end.subtract(Duration(minutes: task.duration)), end);
+    }
 
     return ProjectModel.fromEntity(project);
   }
@@ -61,37 +72,54 @@ class ProjectServiceImpl implements ProjectService {
       _projectRepository.update(projectId, name, estimate);
 
   @override
-  Future<void> delete(int projectId) => _projectRepository.delete(projectId);
+  Future<void> delete(int projectId) async {
+    final project = await findById(projectId);
+    for (final task in project.tasks) {
+      await _timerNotification.cancel(task.id!);
+    }
+    await _projectRepository.delete(projectId);
+  }
 
   @override
-  Future<void> updateTask(int taskId, String name, int duration) async {
+  Future<void> updateTask(int taskId, String name) async {
     final task = await _projectRepository.findTaskById(taskId);
-    task
-      ..name = name
-      ..duration = duration;
+    task.name = name;
     await _projectRepository.saveTask(task);
   }
 
   @override
-  Future<void> deleteTask(int taskId) => _projectRepository.deleteTask(taskId);
+  Future<void> deleteTask(int taskId) async {
+    await _timerNotification.cancel(taskId);
+    await _projectRepository.deleteTask(taskId);
+  }
 
   @override
   Future<void> startTask(int taskId) async {
+    if (await _projectRepository.findRunningSession(taskId) != null) return;
+    final session = TaskSession()..start = DateTime.now();
+    await _projectRepository.addSession(taskId, session);
     final task = await _projectRepository.findTaskById(taskId);
-    task.startedAt ??= DateTime.now();
-    await _projectRepository.saveTask(task);
+    await _timerNotification.show(taskId, task.name, session.start);
   }
 
   @override
   Future<void> stopTask(int taskId) async {
-    final task = await _projectRepository.findTaskById(taskId);
-    final startedAt = task.startedAt;
-    if (startedAt == null) return;
-    final seconds = DateTime.now().difference(startedAt).inSeconds;
-    // minuto iniciado conta como minuto inteiro
-    task
-      ..duration += (seconds / 60).ceil()
-      ..startedAt = null;
-    await _projectRepository.saveTask(task);
+    await _timerNotification.cancel(taskId);
+    final session = await _projectRepository.findRunningSession(taskId);
+    if (session == null) return;
+    session.end = DateTime.now();
+    await _projectRepository.saveSession(session);
   }
+
+  @override
+  Future<void> addSession(int taskId, DateTime start, DateTime end) =>
+      _projectRepository.addSession(
+          taskId,
+          TaskSession()
+            ..start = start
+            ..end = end);
+
+  @override
+  Future<void> deleteSession(int sessionId) =>
+      _projectRepository.deleteSession(sessionId);
 }

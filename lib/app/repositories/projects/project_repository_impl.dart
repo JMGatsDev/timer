@@ -6,6 +6,7 @@ import 'package:timer/app/entities/project.dart';
 import 'package:isar_community/isar.dart';
 import 'package:timer/app/entities/project_status.dart';
 import 'package:timer/app/entities/project_task.dart';
+import 'package:timer/app/entities/task_session.dart';
 import './project_repository.dart';
 
 class ProjectRepositoryImpl implements ProjectRepository {
@@ -102,7 +103,13 @@ class ProjectRepositoryImpl implements ProjectRepository {
     final project = await findById(projectId);
     await project.tasks.load();
     final taskIds = project.tasks.map((t) => t.id).toList();
+    final sessionIds = <int>[];
+    for (final task in project.tasks) {
+      await task.sessions.load();
+      sessionIds.addAll(task.sessions.map((s) => s.id));
+    }
     await connection.writeTxn(() async {
+      await connection.taskSessions.deleteAll(sessionIds);
       await connection.projectTasks.deleteAll(taskIds);
       await connection.projects.delete(projectId);
     });
@@ -127,6 +134,42 @@ class ProjectRepositoryImpl implements ProjectRepository {
   @override
   Future<void> deleteTask(int taskId) async {
     final connection = await _dataBase.openConnection();
-    await connection.writeTxn(() => connection.projectTasks.delete(taskId));
+    final task = await findTaskById(taskId);
+    await task.sessions.load();
+    final sessionIds = task.sessions.map((s) => s.id).toList();
+    await connection.writeTxn(() async {
+      await connection.taskSessions.deleteAll(sessionIds);
+      await connection.projectTasks.delete(taskId);
+    });
+  }
+
+  @override
+  Future<void> addSession(int taskId, TaskSession session) async {
+    final connection = await _dataBase.openConnection();
+    final task = await findTaskById(taskId);
+    await connection.writeTxn(() async {
+      await connection.taskSessions.put(session);
+      task.sessions.add(session);
+      await task.sessions.save();
+    });
+  }
+
+  @override
+  Future<TaskSession?> findRunningSession(int taskId) async {
+    final task = await findTaskById(taskId);
+    await task.sessions.load();
+    return task.sessions.where((s) => s.end == null).firstOrNull;
+  }
+
+  @override
+  Future<void> saveSession(TaskSession session) async {
+    final connection = await _dataBase.openConnection();
+    await connection.writeTxn(() => connection.taskSessions.put(session));
+  }
+
+  @override
+  Future<void> deleteSession(int sessionId) async {
+    final connection = await _dataBase.openConnection();
+    await connection.writeTxn(() => connection.taskSessions.delete(sessionId));
   }
 }
