@@ -20,7 +20,7 @@ class ProjectDetailPage extends StatelessWidget {
         bloc: controller,
         listener: (context, state) {
           if (state.status == ProjectDetailStatus.failure) {
-            return AsukaSnackbar.alert('Erro interno').show();
+            return AsukaSnackbar.alert('Erro ao atualizar o projeto').show();
           }
         },
         builder: (context, state) {
@@ -86,8 +86,27 @@ class ProjectDetailPage extends StatelessWidget {
               padding: const EdgeInsets.all(15),
               child: projectModel.status != ProjectStatus.finalizado
                   ? ElevatedButton.icon(
-                      onPressed: () {
-                        controller.finishProject();
+                      onPressed: () async {
+                        final confirm = await showDialog<bool>(
+                          context: context,
+                          builder: (context) => AlertDialog(
+                            title: const Text('Finalizar projeto?'),
+                            content: const Text(
+                                'Os cronômetros em andamento serão parados. '
+                                'Você pode reabrir o projeto depois.'),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(context, false),
+                                child: const Text('Cancelar'),
+                              ),
+                              TextButton(
+                                onPressed: () => Navigator.pop(context, true),
+                                child: const Text('Finalizar'),
+                              ),
+                            ],
+                          ),
+                        );
+                        if (confirm == true) controller.finishProject();
                       },
                       label: const Text('Finalizar Projeto'),
                       icon: const Icon(JobTimerIcons.ok_circled2),

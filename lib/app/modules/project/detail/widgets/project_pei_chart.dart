@@ -25,6 +25,7 @@ class ProjectPeiChart extends StatelessWidget {
   Widget build(BuildContext context) {
     // totalTask em minutos; projectEstimate em horas
     final residual = math.max(0, projectEstimate * 60 - totalTask);
+    final excess = math.max(0, totalTask - projectEstimate * 60);
     final theme = Theme.of(context);
     final screenSize = MediaQuery.of(context).size;
     return SizedBox(
@@ -46,7 +47,7 @@ class ProjectPeiChart extends StatelessWidget {
                 PieChartSectionData(
                   value: residual.toDouble(),
                   color: theme.primaryColor,
-                  showTitle: true,
+                  showTitle: residual > 0,
                   title: _label(residual),
                   titleStyle: _titleStyle,
                 ),
@@ -55,12 +56,25 @@ class ProjectPeiChart extends StatelessWidget {
           ),
           Align(
             alignment: Alignment.center,
-            child: Text(
-              '${projectEstimate}h',
-              style: TextStyle(
-                  fontSize: 25,
-                  color: theme.primaryColor,
-                  fontWeight: FontWeight.bold),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '${projectEstimate}h',
+                  style: TextStyle(
+                      fontSize: 25,
+                      color: theme.primaryColor,
+                      fontWeight: FontWeight.bold),
+                ),
+                if (excess > 0)
+                  Text(
+                    '+${_label(excess)} acima',
+                    style: const TextStyle(
+                        fontSize: 12,
+                        color: Colors.red,
+                        fontWeight: FontWeight.bold),
+                  ),
+              ],
             ),
           )
         ],

@@ -83,7 +83,7 @@ class _ProjectRegisterPageState extends State<ProjectRegisterPage> {
                   decoration: const InputDecoration(
                     label: Text('Nome do projeto'),
                   ),
-                  validator: Validatorless.required('Nome Obrigatório'),
+                  validator: Validatorless.required('Nome obrigatório'),
                 ),
                 SizedBox(
                   height: screenSize.height * 0.01,
@@ -96,8 +96,11 @@ class _ProjectRegisterPageState extends State<ProjectRegisterPage> {
                   keyboardType: TextInputType.number,
                   validator: Validatorless.multiple(
                     [
-                      Validatorless.required('Estiamtiva Obrigatória'),
-                      Validatorless.number('Permitido somente números'),
+                      Validatorless.required('Estimativa obrigatória'),
+                      Validatorless.number('Use só números inteiros'),
+                      (value) => (int.tryParse(value ?? '') ?? 0) <= 0
+                          ? 'A estimativa precisa ser maior que zero'
+                          : null,
                     ],
                   ),
                 ),
