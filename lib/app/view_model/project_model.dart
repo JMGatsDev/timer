@@ -11,12 +11,14 @@ class ProjectModel {
     required this.status,
     required this.tasks,
     required this.userId,
+    this.hourlyRate,
   });
   final int? id;
   final String name;
   final int estimate;
   final ProjectStatus status;
   final String userId;
+  final double? hourlyRate;
 
   final List<ProjectTaskModel> tasks;
 
@@ -28,6 +30,7 @@ class ProjectModel {
         status: project.status,
         tasks: project.tasks.map(ProjectTaskModel.fromEntity).toList(),
         userId: project.userId,
+        hourlyRate: project.hourlyRate,
         id: project.id);
   }
 }

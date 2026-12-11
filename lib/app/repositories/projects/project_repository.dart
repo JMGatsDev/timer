@@ -7,7 +7,8 @@ abstract interface class ProjectRepository {
   Future<void> register(Project project);
   Future<List<Project>> findByStatus(ProjectStatus status, String userId);
   Future<Project> findById(int projectId);
-  Future<void> update(int projectId, String name, int estimate);
+  Future<void> update(
+      int projectId, String name, int estimate, double? hourlyRate);
   Future<void> delete(int projectId);
 
   Future<Project> addTask(int projectId, ProjectTask task);

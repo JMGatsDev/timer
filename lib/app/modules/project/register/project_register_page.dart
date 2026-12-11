@@ -22,6 +22,7 @@ class _ProjectRegisterPageState extends State<ProjectRegisterPage> {
   final _formKey = GlobalKey<FormState>();
   final _nameEC = TextEditingController();
   final _estimateEC = TextEditingController();
+  final _rateEC = TextEditingController();
 
   @override
   void initState() {
@@ -30,6 +31,10 @@ class _ProjectRegisterPageState extends State<ProjectRegisterPage> {
     if (project != null) {
       _nameEC.text = project.name;
       _estimateEC.text = '${project.estimate}';
+      final rate = project.hourlyRate;
+      if (rate != null) {
+        _rateEC.text = rate.toStringAsFixed(2).replaceAll('.', ',');
+      }
     }
   }
 
@@ -37,6 +42,7 @@ class _ProjectRegisterPageState extends State<ProjectRegisterPage> {
   void dispose() {
     _nameEC.dispose();
     _estimateEC.dispose();
+    _rateEC.dispose();
     super.dispose();
   }
 
@@ -107,6 +113,25 @@ class _ProjectRegisterPageState extends State<ProjectRegisterPage> {
                 SizedBox(
                   height: screenSize.height * 0.01,
                 ),
+                TextFormField(
+                  controller: _rateEC,
+                  decoration: const InputDecoration(
+                    label: Text('Valor por hora em R\$ (opcional)'),
+                  ),
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  validator: (value) {
+                    final text = (value ?? '').trim();
+                    if (text.isEmpty) return null;
+                    final rate = double.tryParse(text.replaceAll(',', '.'));
+                    return rate == null || rate < 0
+                        ? 'Informe um valor, ex.: 80 ou 72,50'
+                        : null;
+                  },
+                ),
+                SizedBox(
+                  height: screenSize.height * 0.01,
+                ),
                 SizedBox(
                   width: screenSize.width,
                   height: screenSize.height * 0.06,
@@ -122,8 +147,13 @@ class _ProjectRegisterPageState extends State<ProjectRegisterPage> {
                         final name = _nameEC.text;
                         final estimate = int.parse(_estimateEC.text);
 
+                        final rateText = _rateEC.text.trim();
+                        final hourlyRate = rateText.isEmpty
+                            ? null
+                            : double.parse(rateText.replaceAll(',', '.'));
                         await widget.controller.register(name, estimate,
-                            projectId: widget.project?.id);
+                            projectId: widget.project?.id,
+                            hourlyRate: hourlyRate);
                       }
                     },
                   ),

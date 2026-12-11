@@ -88,12 +88,14 @@ class ProjectRepositoryImpl implements ProjectRepository {
   }
 
   @override
-  Future<void> update(int projectId, String name, int estimate) async {
+  Future<void> update(
+      int projectId, String name, int estimate, double? hourlyRate) async {
     final connection = await _dataBase.openConnection();
     final project = await findById(projectId);
     project
       ..name = name
-      ..estimate = estimate;
+      ..estimate = estimate
+      ..hourlyRate = hourlyRate;
     await connection.writeTxn(() => connection.projects.put(project));
   }
 

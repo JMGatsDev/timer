@@ -1,6 +1,7 @@
 import 'package:asuka/snackbars/asuka_snack_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:timer/app/core/ui/format_duration.dart';
 import 'package:timer/app/core/ui/job_timer_icons_icons.dart';
 import 'package:timer/app/entities/project_status.dart';
 import 'package:timer/app/modules/project/detail/controller/project_detail_controller.dart';
@@ -68,6 +69,16 @@ class ProjectDetailPage extends StatelessWidget {
                   totalTask: totalTask,
                 ),
               ),
+              if (projectModel.hourlyRate != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 20),
+                  child: Text(
+                    'Faturado: ${formatMoney(totalTask / 60 * projectModel.hourlyRate!)}'
+                    ' de ${formatMoney(projectModel.estimate * projectModel.hourlyRate!)} estimados',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
               ...projectModel.tasks.map(
                 (task) => ProjectTaskTile(
                   key: ValueKey(task.id),

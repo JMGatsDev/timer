@@ -22,19 +22,24 @@ const ProjectSchema = CollectionSchema(
       name: r'estimate',
       type: IsarType.long,
     ),
-    r'name': PropertySchema(
+    r'hourlyRate': PropertySchema(
       id: 1,
+      name: r'hourlyRate',
+      type: IsarType.double,
+    ),
+    r'name': PropertySchema(
+      id: 2,
       name: r'name',
       type: IsarType.string,
     ),
     r'status': PropertySchema(
-      id: 2,
+      id: 3,
       name: r'status',
       type: IsarType.byte,
       enumMap: _ProjectstatusEnumValueMap,
     ),
     r'userId': PropertySchema(
-      id: 3,
+      id: 4,
       name: r'userId',
       type: IsarType.string,
     )
@@ -78,9 +83,10 @@ void _projectSerialize(
   Map<Type, List<int>> allOffsets,
 ) {
   writer.writeLong(offsets[0], object.estimate);
-  writer.writeString(offsets[1], object.name);
-  writer.writeByte(offsets[2], object.status.index);
-  writer.writeString(offsets[3], object.userId);
+  writer.writeDouble(offsets[1], object.hourlyRate);
+  writer.writeString(offsets[2], object.name);
+  writer.writeByte(offsets[3], object.status.index);
+  writer.writeString(offsets[4], object.userId);
 }
 
 Project _projectDeserialize(
@@ -91,12 +97,13 @@ Project _projectDeserialize(
 ) {
   final object = Project();
   object.estimate = reader.readLong(offsets[0]);
+  object.hourlyRate = reader.readDoubleOrNull(offsets[1]);
   object.id = id;
-  object.name = reader.readString(offsets[1]);
+  object.name = reader.readString(offsets[2]);
   object.status =
-      _ProjectstatusValueEnumMap[reader.readByteOrNull(offsets[2])] ??
+      _ProjectstatusValueEnumMap[reader.readByteOrNull(offsets[3])] ??
           ProjectStatus.emAndamento;
-  object.userId = reader.readString(offsets[3]);
+  object.userId = reader.readString(offsets[4]);
   return object;
 }
 
@@ -110,11 +117,13 @@ P _projectDeserializeProp<P>(
     case 0:
       return (reader.readLong(offset)) as P;
     case 1:
-      return (reader.readString(offset)) as P;
+      return (reader.readDoubleOrNull(offset)) as P;
     case 2:
+      return (reader.readString(offset)) as P;
+    case 3:
       return (_ProjectstatusValueEnumMap[reader.readByteOrNull(offset)] ??
           ProjectStatus.emAndamento) as P;
-    case 3:
+    case 4:
       return (reader.readString(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -269,6 +278,84 @@ extension ProjectQueryFilter
         includeLower: includeLower,
         upper: upper,
         includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<Project, Project, QAfterFilterCondition> hourlyRateIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'hourlyRate',
+      ));
+    });
+  }
+
+  QueryBuilder<Project, Project, QAfterFilterCondition> hourlyRateIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'hourlyRate',
+      ));
+    });
+  }
+
+  QueryBuilder<Project, Project, QAfterFilterCondition> hourlyRateEqualTo(
+    double? value, {
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'hourlyRate',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<Project, Project, QAfterFilterCondition> hourlyRateGreaterThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'hourlyRate',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<Project, Project, QAfterFilterCondition> hourlyRateLessThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'hourlyRate',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<Project, Project, QAfterFilterCondition> hourlyRateBetween(
+    double? lower,
+    double? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'hourlyRate',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        epsilon: epsilon,
       ));
     });
   }
@@ -714,6 +801,18 @@ extension ProjectQuerySortBy on QueryBuilder<Project, Project, QSortBy> {
     });
   }
 
+  QueryBuilder<Project, Project, QAfterSortBy> sortByHourlyRate() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'hourlyRate', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Project, Project, QAfterSortBy> sortByHourlyRateDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'hourlyRate', Sort.desc);
+    });
+  }
+
   QueryBuilder<Project, Project, QAfterSortBy> sortByName() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'name', Sort.asc);
@@ -762,6 +861,18 @@ extension ProjectQuerySortThenBy
   QueryBuilder<Project, Project, QAfterSortBy> thenByEstimateDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'estimate', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Project, Project, QAfterSortBy> thenByHourlyRate() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'hourlyRate', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Project, Project, QAfterSortBy> thenByHourlyRateDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'hourlyRate', Sort.desc);
     });
   }
 
@@ -822,6 +933,12 @@ extension ProjectQueryWhereDistinct
     });
   }
 
+  QueryBuilder<Project, Project, QDistinct> distinctByHourlyRate() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'hourlyRate');
+    });
+  }
+
   QueryBuilder<Project, Project, QDistinct> distinctByName(
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
@@ -854,6 +971,12 @@ extension ProjectQueryProperty
   QueryBuilder<Project, int, QQueryOperations> estimateProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'estimate');
+    });
+  }
+
+  QueryBuilder<Project, double?, QQueryOperations> hourlyRateProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'hourlyRate');
     });
   }
 

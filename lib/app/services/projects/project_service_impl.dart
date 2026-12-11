@@ -27,6 +27,7 @@ class ProjectServiceImpl implements ProjectService {
       ..name = projectModel.name
       ..status = projectModel.status
       ..estimate = projectModel.estimate
+      ..hourlyRate = projectModel.hourlyRate
       ..userId = projectModel.userId;
     await _projectRepository.register(project);
   }
@@ -75,8 +76,9 @@ class ProjectServiceImpl implements ProjectService {
   Future<void> reopen(int projectId) => _projectRepository.reopen(projectId);
 
   @override
-  Future<void> update(int projectId, String name, int estimate) =>
-      _projectRepository.update(projectId, name, estimate);
+  Future<void> update(
+          int projectId, String name, int estimate, double? hourlyRate) =>
+      _projectRepository.update(projectId, name, estimate, hourlyRate);
 
   @override
   Future<void> delete(int projectId) async {
