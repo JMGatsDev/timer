@@ -110,14 +110,32 @@ class _ProjectTaskTileState extends State<ProjectTaskTile> {
           controller.updateProject();
         },
         child: Padding(
-          padding: const EdgeInsets.only(left: 15),
+          padding: EdgeInsets.only(left: finished ? 15 : 0),
           child: Row(
             children: [
+              if (!finished)
+                Checkbox(
+                  value: task.done,
+                  onChanged: (_) => controller.toggleDone(task),
+                ),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(task.name),
+                    Text(
+                      task.name,
+                      style: task.done
+                          ? const TextStyle(
+                              decoration: TextDecoration.lineThrough,
+                              color: Colors.grey)
+                          : null,
+                    ),
+                    if (task.tags.isNotEmpty)
+                      Text(
+                        task.tags.map((t) => '#$t').join(' '),
+                        style: const TextStyle(
+                            fontSize: 12, color: Colors.blueGrey),
+                      ),
                     if (startedAt != null)
                       Text(
                         _elapsed(startedAt),
@@ -133,18 +151,19 @@ class _ProjectTaskTileState extends State<ProjectTaskTile> {
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
               if (!finished) ...[
-                IconButton(
-                  tooltip: startedAt == null
-                      ? 'Iniciar cronômetro'
-                      : 'Parar cronômetro',
-                  icon: Icon(
-                    startedAt == null ? Icons.play_arrow : Icons.stop,
-                    color: theme.primaryColor,
+                if (!task.done)
+                  IconButton(
+                    tooltip: startedAt == null
+                        ? 'Iniciar cronômetro'
+                        : 'Parar cronômetro',
+                    icon: Icon(
+                      startedAt == null ? Icons.play_arrow : Icons.stop,
+                      color: theme.primaryColor,
+                    ),
+                    onPressed: () => startedAt == null
+                        ? controller.startTask(task)
+                        : controller.stopTask(task),
                   ),
-                  onPressed: () => startedAt == null
-                      ? controller.startTask(task)
-                      : controller.stopTask(task),
-                ),
                 PopupMenuButton<String>(
                   onSelected: _onMenu,
                   itemBuilder: (context) => const [

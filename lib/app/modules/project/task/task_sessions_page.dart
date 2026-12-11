@@ -95,6 +95,11 @@ class _TaskSessionsPageState extends State<TaskSessionsPage> {
               style: Theme.of(context).textTheme.titleMedium,
             ),
           ),
+          if (_task.note != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: Text(_task.note!),
+            ),
           Expanded(
             child: sessions.isEmpty
                 ? const Center(

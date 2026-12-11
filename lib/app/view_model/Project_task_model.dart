@@ -10,12 +10,18 @@ class ProjectTaskModel {
   // início da sessão em andamento (null = parado)
   DateTime? startedAt;
   List<TaskSessionModel> sessions;
+  bool done;
+  String? note;
+  List<String> tags;
   ProjectTaskModel({
     this.id,
     required this.name,
     required this.duration,
     this.startedAt,
     this.sessions = const [],
+    this.done = false,
+    this.note,
+    this.tags = const [],
   });
 
   factory ProjectTaskModel.fromEntity(ProjectTask task) {
@@ -31,6 +37,9 @@ class ProjectTaskModel {
           sessions.fold(0, (total, s) => total + s.seconds) ~/ 60,
       startedAt: running?.start,
       sessions: sessions,
+      done: task.done,
+      note: task.note,
+      tags: task.tags ?? const [],
     );
   }
 }

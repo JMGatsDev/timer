@@ -20,6 +20,8 @@ class TaskPage extends StatefulWidget {
 class _TaskPageState extends State<TaskPage> {
   final _nameEC = TextEditingController();
   final _durationEC = TextEditingController();
+  final _noteEC = TextEditingController();
+  final _tagsEC = TextEditingController();
   final _formKey = GlobalKey<FormState>();
 
   @override
@@ -28,6 +30,8 @@ class _TaskPageState extends State<TaskPage> {
     final task = widget.task;
     if (task != null) {
       _nameEC.text = task.name;
+      _noteEC.text = task.note ?? '';
+      _tagsEC.text = task.tags.join(', ');
     }
   }
 
@@ -35,6 +39,8 @@ class _TaskPageState extends State<TaskPage> {
   void dispose() {
     _nameEC.dispose();
     _durationEC.dispose();
+    _noteEC.dispose();
+    _tagsEC.dispose();
     super.dispose();
   }
 
@@ -101,6 +107,27 @@ class _TaskPageState extends State<TaskPage> {
                 SizedBox(
                   height: screenSize.height * 0.01,
                 ),
+                TextFormField(
+                  controller: _tagsEC,
+                  decoration: const InputDecoration(
+                    label: Text('Etiquetas (opcional)'),
+                    helperText: 'Separe por vírgula, ex.: reunião, código',
+                  ),
+                ),
+                SizedBox(
+                  height: screenSize.height * 0.01,
+                ),
+                TextFormField(
+                  controller: _noteEC,
+                  minLines: 2,
+                  maxLines: 4,
+                  decoration: const InputDecoration(
+                    label: Text('Observação (opcional)'),
+                  ),
+                ),
+                SizedBox(
+                  height: screenSize.height * 0.01,
+                ),
                 SizedBox(
                   height: screenSize.height * 0.06,
                   width: screenSize.width,
@@ -115,7 +142,16 @@ class _TaskPageState extends State<TaskPage> {
                         final minutes = widget.task == null
                             ? parseHoursToMinutes(_durationEC.text)!
                             : 0;
-                        widget.controller.register(_nameEC.text, minutes);
+                        final note = _noteEC.text.trim();
+                        // etiquetas sem repetição, em minúsculas
+                        final tags = _tagsEC.text
+                            .split(',')
+                            .map((t) => t.trim().toLowerCase())
+                            .where((t) => t.isNotEmpty)
+                            .toSet()
+                            .toList();
+                        widget.controller.register(_nameEC.text, minutes,
+                            note: note.isEmpty ? null : note, tags: tags);
                       }
                     },
                     label: 'Salvar',

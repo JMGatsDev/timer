@@ -11,4 +11,7 @@ class ProjectTask {
   late int duration;
   late DateTime created = DateTime.now();
   final sessions = IsarLinks<TaskSession>();
+  bool done = false;
+  String? note;
+  List<String>? tags;
 }

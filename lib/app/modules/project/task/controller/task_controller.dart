@@ -22,16 +22,19 @@ class TaskController extends Cubit<TaskStatus> {
     _task = task;
   }
 
-  /// [duration] em minutos.
-  Future<void> register(String name, int duration) async {
+  /// [duration] em minutos (só ao criar).
+  Future<void> register(String name, int duration,
+      {String? note, List<String> tags = const []}) async {
     try {
       emit(TaskStatus.loading);
       final task = _task;
       if (task != null) {
-        await _projectService.updateTask(task.id!, name);
+        await _projectService.updateTask(task.id!, name, note, tags);
       } else {
-        await _projectService.addTask(_projectModel.id!,
-            ProjectTaskModel(duration: duration, name: name));
+        await _projectService.addTask(
+            _projectModel.id!,
+            ProjectTaskModel(
+                duration: duration, name: name, note: note, tags: tags));
       }
       emit(TaskStatus.success);
     } catch (e, s) {

@@ -65,6 +65,9 @@ class ProjectDetailController extends Cubit<ProjectDetailState> {
   Future<void> deleteTask(ProjectTaskModel task) =>
       _run(() => _projectService.deleteTask(task.id!));
 
+  Future<void> toggleDone(ProjectTaskModel task) =>
+      _run(() => _projectService.setTaskDone(task.id!, !task.done));
+
   Future<void> startTask(ProjectTaskModel task) =>
       _run(() => _projectService.startTask(task.id!));
 

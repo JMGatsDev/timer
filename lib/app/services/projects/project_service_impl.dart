@@ -53,7 +53,9 @@ class ProjectServiceImpl implements ProjectService {
   Future<ProjectModel> addTask(int projectId, ProjectTaskModel task) async {
     final projectTask = ProjectTask()
       ..name = task.name
-      ..duration = 0;
+      ..duration = 0
+      ..note = task.note
+      ..tags = task.tags;
 
     final project = await _projectRepository.addTask(projectId, projectTask);
     // tempo informado no cadastro vira uma sessão que termina agora
@@ -104,9 +106,22 @@ class ProjectServiceImpl implements ProjectService {
   }
 
   @override
-  Future<void> updateTask(int taskId, String name) async {
+  Future<void> updateTask(
+      int taskId, String name, String? note, List<String> tags) async {
     final task = await _projectRepository.findTaskById(taskId);
-    task.name = name;
+    task
+      ..name = name
+      ..note = note
+      ..tags = tags;
+    await _projectRepository.saveTask(task);
+  }
+
+  @override
+  Future<void> setTaskDone(int taskId, bool done) async {
+    // task concluída não tem cronômetro: para antes
+    if (done) await stopTask(taskId);
+    final task = await _projectRepository.findTaskById(taskId);
+    task.done = done;
     await _projectRepository.saveTask(task);
   }
 
