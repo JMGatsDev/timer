@@ -117,6 +117,14 @@ class _UserDrawer extends StatelessWidget {
             ),
           ),
           ListTile(
+            leading: const Icon(Icons.bar_chart),
+            title: const Text('Resumo'),
+            onTap: () {
+              Navigator.pop(context);
+              Modular.to.pushNamed('/report/');
+            },
+          ),
+          ListTile(
             leading: const Icon(Icons.logout),
             title: const Text('Sair'),
             // a splash escuta authStateChanges e leva para o /login

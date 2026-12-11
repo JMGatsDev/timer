@@ -5,6 +5,7 @@ import 'package:timer/app/core/database/database_impl.dart';
 import 'package:timer/app/modules/home/home_module.dart';
 import 'package:timer/app/modules/login/login_module.dart';
 import 'package:timer/app/modules/project/project_module.dart';
+import 'package:timer/app/modules/report/report_module.dart';
 import 'package:timer/app/modules/splash/splash_page.dart';
 import 'package:timer/app/repositories/projects/project_repository.dart';
 import 'package:timer/app/repositories/projects/project_repository_impl.dart';
@@ -31,6 +32,7 @@ class AppModule extends Module {
     r.module('/login', module: LoginModule());
     r.module('/home', module: HomeModule());
     r.module('/project', module: ProjectModule());
+    r.module('/report', module: ReportModule());
     super.routes(r);
   }
 }
