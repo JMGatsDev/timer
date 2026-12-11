@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
+import 'package:timer/app/core/ui/format_duration.dart';
 import 'package:timer/app/core/ui/job_timer_icons_icons.dart';
 import 'package:timer/app/core/ui/project_colors.dart';
 import 'package:timer/app/entities/project_status.dart';
@@ -54,6 +55,9 @@ class _ProjectProgress extends StatelessWidget {
       // tasks em minutos, estimativa em horas
       percent = (totalTasks / (projectModel.estimate * 60)).clamp(0.0, 1.0);
     }
+    // estourou a estimativa: barra e texto em vermelho
+    final over = totalTasks > projectModel.estimate * 60;
+    final color = over ? Colors.red : Theme.of(context).primaryColor;
 
     return Container(
       padding: const EdgeInsets.all(10),
@@ -67,11 +71,16 @@ class _ProjectProgress extends StatelessWidget {
               child: LinearProgressIndicator(
             value: percent,
             backgroundColor: Colors.grey[400],
-            color: Theme.of(context).primaryColor,
+            color: color,
           )),
           Padding(
             padding: const EdgeInsets.only(left: 8.0),
-            child: Text('${projectModel.estimate}h'),
+            child: Text(
+              '${formatMinutes(totalTasks)} / ${projectModel.estimate}h',
+              style: TextStyle(
+                  color: over ? Colors.red : null,
+                  fontWeight: over ? FontWeight.bold : null),
+            ),
           )
         ],
       ),
