@@ -59,14 +59,21 @@ class HomeController extends Cubit<HomeState> {
     final projects =
         await _projectService.findByStatus(ProjectStatus.emAndamento);
     LastTask? best;
+    LastTask? running;
     DateTime? bestStart;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    var todaySeconds = 0;
     for (final project in projects) {
       for (final task in project.tasks) {
-        if (task.done) continue;
-        if (task.startedAt != null) {
-          emit(state.copyWith(last: () => (project: project, task: task)));
-          return;
+        for (final s in task.sessions) {
+          if (!s.start.isBefore(today)) {
+            todaySeconds +=
+                s.running ? now.difference(s.start).inSeconds : s.seconds;
+          }
         }
+        if (task.done) continue;
+        if (task.startedAt != null) running ??= (project: project, task: task);
         for (final s in task.sessions) {
           if (bestStart == null || s.start.isAfter(bestStart)) {
             bestStart = s.start;
@@ -75,7 +82,8 @@ class HomeController extends Cubit<HomeState> {
         }
       }
     }
-    emit(state.copyWith(last: () => best));
+    final last = running ?? best;
+    emit(state.copyWith(last: () => last, todayMinutes: todaySeconds ~/ 60));
   }
 
   Future<void> toggleLast() async {
