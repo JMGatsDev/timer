@@ -82,6 +82,7 @@ class _TaskPageState extends State<TaskPage> {
                   controller: _nameEC,
                   decoration: const InputDecoration(
                     label: Text('Nome da task'),
+                    prefixIcon: Icon(Icons.task_alt),
                   ),
                   validator: Validatorless.required('Nome obrigatório'),
                 ),
@@ -95,6 +96,7 @@ class _TaskPageState extends State<TaskPage> {
                     controller: _durationEC,
                     decoration: const InputDecoration(
                       label: Text('Duração em horas (ex.: 1,5)'),
+                      prefixIcon: Icon(Icons.timer_outlined),
                       helperText: 'Use 0 para marcar o tempo com o cronômetro',
                     ),
                     validator: Validatorless.multiple([
@@ -112,6 +114,7 @@ class _TaskPageState extends State<TaskPage> {
                   controller: _tagsEC,
                   decoration: const InputDecoration(
                     label: Text('Etiquetas (opcional)'),
+                    prefixIcon: Icon(Icons.sell_outlined),
                     helperText: 'Separe por vírgula, ex.: reunião, código',
                   ),
                 ),
@@ -124,6 +127,7 @@ class _TaskPageState extends State<TaskPage> {
                   maxLines: 4,
                   decoration: const InputDecoration(
                     label: Text('Observação (opcional)'),
+                    prefixIcon: Icon(Icons.notes),
                   ),
                 ),
                 SizedBox(
