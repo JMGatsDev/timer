@@ -1,69 +1,73 @@
 import 'package:flutter/material.dart';
 
+/// Tema do app (Material 3) gerado a partir do azul do Job Timer.
 class AppConfingUi {
   AppConfingUi._();
 
-  static const MaterialColor _primarySwatch = MaterialColor(0XFF0066B0, {
-    50: Color(0XFF005c9e),
-    100: Color(0XFF00528d),
-    200: Color(0XFF00477b),
-    300: Color(0XFF003d6a),
-    400: Color(0XFF003358),
-    500: Color(0XFF002946),
-    600: Color(0XFF001f35),
-    700: Color(0XFF001423),
-    800: Color(0XFF000a12),
-    900: Color(0XFF000000)
-  });
+  static const seed = Color(0XFF0167B2);
 
-  static const _inputBorder = OutlineInputBorder(
-    borderSide: BorderSide(color: Colors.grey),
-  );
-
-  static final _buttonTheme = ElevatedButtonThemeData(
-    style: ElevatedButton.styleFrom(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
+  static ThemeData _build(Brightness brightness) {
+    final scheme =
+        // fidelity mantém o azul da marca vivo (o padrão deixa o tom apagado)
+        ColorScheme.fromSeed(
+      seedColor: seed,
+      brightness: brightness,
+      dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
+    );
+    final radius = BorderRadius.circular(14);
+    return ThemeData(
+      useMaterial3: true,
+      colorScheme: scheme,
+      primaryColor: scheme.primary,
+      // fatia "usado" do gráfico
+      primaryColorLight: brightness == Brightness.light
+          ? const Color(0XFF219FFF)
+          : const Color(0XFF63B8FF),
+      scaffoldBackgroundColor: scheme.surface,
+      appBarTheme: AppBarTheme(
+        backgroundColor: scheme.surface,
+        foregroundColor: scheme.onSurface,
+        surfaceTintColor: Colors.transparent,
+        centerTitle: false,
       ),
-    ),
-  );
+      cardTheme: CardThemeData(
+        elevation: 0,
+        color: scheme.surfaceContainerLow,
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        shape: RoundedRectangleBorder(borderRadius: radius),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: scheme.surfaceContainerHighest.withValues(alpha: 0.5),
+        border: OutlineInputBorder(
+            borderRadius: radius, borderSide: BorderSide.none),
+        enabledBorder: OutlineInputBorder(
+            borderRadius: radius, borderSide: BorderSide.none),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: radius,
+          borderSide: BorderSide(color: scheme.primary, width: 2),
+        ),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: scheme.primary,
+          foregroundColor: scheme.onPrimary,
+          shape: RoundedRectangleBorder(borderRadius: radius),
+        ),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: scheme.primary,
+        foregroundColor: scheme.onPrimary,
+      ),
+    );
+  }
 
-  static final ThemeData theme = ThemeData(
-    useMaterial3: false,
-    primarySwatch: _primarySwatch,
-    primaryColor: const Color(0XFF0066B0),
-    primaryColorLight: const Color(0XFF219FFF),
-    brightness: Brightness.light,
-    inputDecorationTheme: const InputDecorationTheme(
-        border: OutlineInputBorder(),
-        enabledBorder: _inputBorder,
-        focusedBorder: _inputBorder,
-        labelStyle: TextStyle(color: Colors.black)),
-    elevatedButtonTheme: _buttonTheme,
-  );
+  static final ThemeData theme = _build(Brightness.light);
+  static final ThemeData darkTheme = _build(Brightness.dark);
 
-  // azul mais claro para ter contraste no fundo escuro
-  static final ThemeData darkTheme = ThemeData(
-    useMaterial3: false,
-    brightness: Brightness.dark,
-    primaryColor: const Color(0XFF4FA3E0),
-    primaryColorLight: const Color(0XFF219FFF),
-    colorScheme: const ColorScheme.dark(
-      primary: Color(0XFF4FA3E0),
-      secondary: Color(0XFF4FA3E0),
-    ),
-    appBarTheme: const AppBarTheme(backgroundColor: Color(0XFF004A80)),
-    inputDecorationTheme: const InputDecorationTheme(
-      border: OutlineInputBorder(),
-      enabledBorder: _inputBorder,
-      focusedBorder: _inputBorder,
-    ),
-    elevatedButtonTheme: _buttonTheme,
-  );
-
-  /// Cinza de fundo de cards e barras, claro ou escuro conforme o tema.
-  static Color softGrey(BuildContext context, {bool darker = false}) =>
-      Theme.of(context).brightness == Brightness.dark
-          ? (darker ? Colors.grey.shade700 : Colors.grey.shade800)
-          : (darker ? Colors.grey.shade400 : Colors.grey.shade300);
+  /// Fundo de cards e barras, conforme o tema.
+  static Color softGrey(BuildContext context, {bool darker = false}) {
+    final scheme = Theme.of(context).colorScheme;
+    return darker ? scheme.outlineVariant : scheme.surfaceContainerHighest;
+  }
 }
