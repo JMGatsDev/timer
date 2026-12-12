@@ -35,7 +35,7 @@ App Flutter (Android) para **controlar as horas gastas em projetos**: cadastre o
 
 **Lembretes e aparência**
 - **Lembrete diário** para registrar as horas e **aviso de prazo** no dia anterior
-- **Modo escuro** (Sistema, Claro ou Escuro)
+- Interface em **Material 3**, com **modo escuro** (Sistema, Claro ou Escuro)
 
 **Conta e dados**
 - **Login com Google** (Firebase Authentication); cada conta vê só os próprios projetos
@@ -51,7 +51,7 @@ App Flutter (Android) para **controlar as horas gastas em projetos**: cadastre o
 | Notificações e lembretes | `flutter_local_notifications`, `timezone` |
 | Widget da tela inicial | `home_widget` (+ `AppWidgetProvider` em Kotlin) |
 | Preferências e compartilhamento | `shared_preferences`, `share_plus` |
-| Interface | `fl_chart`, `asuka`, `validatorless` |
+| Interface | Material 3, `fl_chart`, `asuka`, `validatorless` |
 
 ## 🧱 Arquitetura
 Modular, em camadas:
