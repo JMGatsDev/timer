@@ -27,6 +27,8 @@ class HomeState extends Equatable {
   final ProjectSort sort;
   // task para "continuar": a que está rodando ou a última usada
   final LastTask? last;
+  // minutos registrados hoje nos projetos em andamento
+  final int todayMinutes;
 
   const HomeState._(
       {required this.projects,
@@ -34,7 +36,8 @@ class HomeState extends Equatable {
       required this.projectFilter,
       required this.query,
       required this.sort,
-      this.last});
+      this.last,
+      this.todayMinutes = 0});
 
   HomeState.initial()
       : this._(
@@ -77,7 +80,7 @@ class HomeState extends Equatable {
 
   @override
   List<Object?> get props =>
-      [projects, status, projectFilter, query, sort, last];
+      [projects, status, projectFilter, query, sort, last, todayMinutes];
 
   HomeState copyWith({
     List<ProjectModel>? projects,
@@ -86,6 +89,7 @@ class HomeState extends Equatable {
     String? query,
     ProjectSort? sort,
     LastTask? Function()? last,
+    int? todayMinutes,
   }) {
     return HomeState._(
       projects: projects ?? this.projects,
@@ -94,6 +98,7 @@ class HomeState extends Equatable {
       query: query ?? this.query,
       sort: sort ?? this.sort,
       last: last != null ? last() : this.last,
+      todayMinutes: todayMinutes ?? this.todayMinutes,
     );
   }
 }

@@ -30,19 +30,22 @@ class ProjectPeiChart extends StatelessWidget {
     final whole = math.max(totalTask + residual, 1);
     bool fits(int value) => value / whole >= 0.08;
     final theme = Theme.of(context);
-    final screenSize = MediaQuery.of(context).size;
+    // tamanho fixo: o anel não depende da largura de quem o contém
     return SizedBox(
-      width: screenSize.width * 0.25,
-      height: screenSize.height * 0.25,
+      width: 200,
+      height: 200,
       child: Stack(
-        fit: StackFit.loose,
+        fit: StackFit.expand,
         children: [
           PieChart(
             PieChartData(
+              centerSpaceRadius: 62,
+              sectionsSpace: 2,
               sections: [
                 PieChartSectionData(
                   value: totalTask.toDouble(),
                   color: theme.primaryColorLight,
+                  radius: 34,
                   showTitle: fits(totalTask),
                   title: _label(totalTask),
                   titleStyle: _titleStyle,
@@ -50,6 +53,7 @@ class ProjectPeiChart extends StatelessWidget {
                 PieChartSectionData(
                   value: residual.toDouble(),
                   color: theme.primaryColor,
+                  radius: 34,
                   showTitle: fits(residual),
                   title: _label(residual),
                   titleStyle: _titleStyle,

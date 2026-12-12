@@ -10,7 +10,7 @@ class LoginPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screenSize = MediaQuery.of(context).size;
+    final theme = Theme.of(context);
     return BlocListener<LoginController, LoginState>(
       bloc: controller,
       listenWhen: (previous, current) => previous.status != current.status,
@@ -24,54 +24,73 @@ class LoginPage extends StatelessWidget {
         body: Container(
           decoration: const BoxDecoration(
             gradient: LinearGradient(
-              colors: [
-                Color(
-                  0XFF0092B9,
-                ),
-                Color(
-                  0XFF0167B2,
-                ),
-              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0XFF0092B9), Color(0XFF0167B2)],
             ),
           ),
-          child: Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Image.asset('assets/images/logo.png'),
-                SizedBox(
-                  height: screenSize.height * 0.1,
-                ),
-                SizedBox(
-                  width: screenSize.width * 0.8,
-                  height: screenSize.height * 0.06,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.grey[200]),
-                    onPressed: () {
-                      controller.singIn();
-                    },
-                    child: Image.asset('assets/images/google.png'),
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 32),
+              child: Column(
+                children: [
+                  const Spacer(flex: 3),
+                  Image.asset('assets/images/logo.png'),
+                  const SizedBox(height: 24),
+                  Text(
+                    'Controle as horas dos seus projetos\ne saiba quanto já trabalhou.',
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.titleMedium
+                        ?.copyWith(color: Colors.white.withValues(alpha: 0.9)),
                   ),
-                ),
-                BlocSelector<LoginController, LoginState, bool>(
-                  bloc: controller,
-                  selector: (state) => state.status == LoginStatus.loading,
-                  builder: (context, show) {
-                    return Visibility(
-                      visible: show,
-                      child: const Padding(
-                        padding: EdgeInsets.only(top: 8.0),
-                        child: Center(
-                          child: CircularProgressIndicator.adaptive(
-                            backgroundColor: Colors.white,
-                          ),
+                  const Spacer(flex: 2),
+                  BlocSelector<LoginController, LoginState, bool>(
+                    bloc: controller,
+                    selector: (state) => state.status == LoginStatus.loading,
+                    builder: (context, loading) => SizedBox(
+                      width: double.infinity,
+                      height: 54,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          foregroundColor: Colors.black87,
+                          // carregando: mantém o botão branco com o indicador
+                          disabledBackgroundColor:
+                              Colors.white.withValues(alpha: 0.85),
+                          elevation: 2,
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(28)),
                         ),
+                        onPressed: loading ? null : controller.singIn,
+                        child: loading
+                            ? const SizedBox(
+                                width: 24,
+                                height: 24,
+                                child:
+                                    CircularProgressIndicator(strokeWidth: 3),
+                              )
+                            : Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  const Text('Entrar com',
+                                      style: TextStyle(fontSize: 16)),
+                                  const SizedBox(width: 8),
+                                  Image.asset('assets/images/google.png',
+                                      height: 22),
+                                ],
+                              ),
                       ),
-                    );
-                  },
-                ),
-              ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Seus dados ficam salvos neste aparelho.',
+                    style: theme.textTheme.bodySmall
+                        ?.copyWith(color: Colors.white70),
+                  ),
+                  const Spacer(),
+                ],
+              ),
             ),
           ),
         ),

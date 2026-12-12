@@ -4,82 +4,31 @@ import 'package:timer/app/entities/project_status.dart';
 import 'package:timer/app/modules/project/detail/controller/project_detail_controller.dart';
 import 'package:timer/app/view_model/project_model.dart';
 
-class ProjectDetailAppbar extends SliverAppBar {
-  ProjectDetailAppbar({required ProjectModel projectModel, super.key})
-      : super(
-          pinned: true,
-          title: Text(projectModel.name),
-          expandedHeight: 100,
-          toolbarHeight: 100,
-          centerTitle: true,
-          actions: [_ProjectMenu(projectModel: projectModel)],
-          shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(
-              bottom: Radius.circular(15),
-            ),
-          ),
-          flexibleSpace: Stack(
-            children: [
-              Align(
-                alignment: const Alignment(0, 1.6),
-                child: Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Material(
-                    elevation: 2,
-                    borderRadius: BorderRadius.circular(10),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 15),
-                      height: 48,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text('${projectModel.tasks.length} Tasks'),
-                          Visibility(
-                              visible: projectModel.status ==
-                                  ProjectStatus.emAndamento,
-                              replacement: Text(
-                                  'Projeto ${projectModel.status.label.toLowerCase()}'),
-                              child: _NewTasks(
-                                projectModel: projectModel,
-                              )),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              )
-            ],
-          ),
-        );
-}
-
-class _NewTasks extends StatelessWidget {
-  const _NewTasks({required this.projectModel});
+/// App bar do detalhe: nome, cliente e menu (pausar/retomar, editar, excluir).
+class ProjectDetailAppbar extends StatelessWidget {
+  const ProjectDetailAppbar({required this.projectModel, super.key});
   final ProjectModel projectModel;
+
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () async {
-        await Modular.to
-            .pushNamed('/project/task', arguments: (projectModel, null));
-        Modular.get<ProjectDetailController>().updateProject();
-      },
-      child: Row(
+    final theme = Theme.of(context);
+    final client = projectModel.client;
+    return SliverAppBar(
+      pinned: true,
+      title: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8.0),
-            child: CircleAvatar(
-              backgroundColor: Theme.of(context).primaryColor,
-              child: const Icon(
-                Icons.add,
-                color: Colors.white,
-                size: 20,
-              ),
+          Text(projectModel.name, overflow: TextOverflow.ellipsis),
+          if (client != null)
+            Text(
+              client,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall
+                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
-          ),
-          const Text('Adicionar Task')
         ],
       ),
+      actions: [_ProjectMenu(projectModel: projectModel)],
     );
   }
 }
@@ -105,6 +54,7 @@ class _ProjectMenu extends StatelessWidget {
           final confirm = await showDialog<bool>(
             context: context,
             builder: (context) => AlertDialog(
+              icon: const Icon(Icons.delete_outline),
               title: const Text('Excluir projeto?'),
               content: Text(
                   '"${projectModel.name}" e todas as suas tasks serão apagados. '
@@ -114,7 +64,9 @@ class _ProjectMenu extends StatelessWidget {
                   onPressed: () => Navigator.pop(context, false),
                   child: const Text('Cancelar'),
                 ),
-                TextButton(
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                      backgroundColor: Theme.of(context).colorScheme.error),
                   onPressed: () => Navigator.pop(context, true),
                   child: const Text('Excluir'),
                 ),
@@ -129,11 +81,27 @@ class _ProjectMenu extends StatelessWidget {
       },
       itemBuilder: (context) => [
         if (projectModel.status == ProjectStatus.emAndamento)
-          const PopupMenuItem(value: 'pausar', child: Text('Pausar projeto')),
+          const PopupMenuItem(
+            value: 'pausar',
+            child: ListTile(
+                leading: Icon(Icons.pause), title: Text('Pausar projeto')),
+          ),
         if (projectModel.status == ProjectStatus.pausado)
-          const PopupMenuItem(value: 'retomar', child: Text('Retomar projeto')),
-        const PopupMenuItem(value: 'editar', child: Text('Editar')),
-        const PopupMenuItem(value: 'excluir', child: Text('Excluir')),
+          const PopupMenuItem(
+            value: 'retomar',
+            child: ListTile(
+                leading: Icon(Icons.play_arrow),
+                title: Text('Retomar projeto')),
+          ),
+        const PopupMenuItem(
+          value: 'editar',
+          child: ListTile(leading: Icon(Icons.edit), title: Text('Editar')),
+        ),
+        const PopupMenuItem(
+          value: 'excluir',
+          child: ListTile(
+              leading: Icon(Icons.delete_outline), title: Text('Excluir')),
+        ),
       ],
     );
   }

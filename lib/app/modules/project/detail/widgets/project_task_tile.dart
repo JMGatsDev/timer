@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_modular/flutter_modular.dart';
-import 'package:timer/app/core/ui/app_confing_ui.dart';
 import 'package:timer/app/core/ui/format_duration.dart';
 import 'package:timer/app/entities/project_status.dart';
 import 'package:timer/app/modules/project/detail/controller/project_detail_controller.dart';
@@ -92,32 +92,38 @@ class _ProjectTaskTileState extends State<ProjectTaskTile> {
   Widget build(BuildContext context) {
     final task = widget.task;
     final startedAt = task.startedAt;
+    final running = startedAt != null;
     // pausado ou finalizado: sem cronômetro nem edição
     final finished = widget.projectModel.status != ProjectStatus.emAndamento;
     final controller = Modular.get<ProjectDetailController>();
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    // cor do texto sobre o fundo destacado (cronômetro rodando)
+    final fg = running ? scheme.onPrimaryContainer : null;
 
-    return Container(
-      margin: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10),
-        color: AppConfingUi.softGrey(context),
-      ),
+    return Card(
+      // card em destaque enquanto o cronômetro roda
+      color: running ? scheme.primaryContainer : null,
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: BorderRadius.circular(10),
         onTap: () async {
           await Modular.to.pushNamed('/project/task/sessions',
               arguments: (widget.projectModel, task));
           controller.updateProject();
         },
         child: Padding(
-          padding: EdgeInsets.only(left: finished ? 15 : 0),
+          padding: EdgeInsets.fromLTRB(finished ? 16 : 4, 10, 4, 10),
           child: Row(
             children: [
               if (!finished)
                 Checkbox(
                   value: task.done,
-                  onChanged: (_) => controller.toggleDone(task),
+                  shape: const CircleBorder(),
+                  side: fg == null ? null : BorderSide(color: fg, width: 2),
+                  onChanged: (_) {
+                    HapticFeedback.selectionClick();
+                    controller.toggleDone(task);
+                  },
                 ),
               Expanded(
                 child: Column(
@@ -125,55 +131,86 @@ class _ProjectTaskTileState extends State<ProjectTaskTile> {
                   children: [
                     Text(
                       task.name,
-                      style: task.done
-                          ? const TextStyle(
-                              decoration: TextDecoration.lineThrough,
-                              color: Colors.grey)
-                          : null,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        decoration:
+                            task.done ? TextDecoration.lineThrough : null,
+                        color: task.done ? scheme.onSurfaceVariant : fg,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      running
+                          ? '${_elapsed(startedAt)} · total ${formatMinutes(task.duration)}'
+                          : formatMinutes(task.duration),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: fg ?? scheme.onSurfaceVariant,
+                        fontWeight: running ? FontWeight.bold : null,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
                     ),
                     if (task.tags.isNotEmpty)
-                      Text(
-                        task.tags.map((t) => '#$t').join(' '),
-                        style: const TextStyle(
-                            fontSize: 12, color: Colors.blueGrey),
-                      ),
-                    if (startedAt != null)
-                      Text(
-                        _elapsed(startedAt),
-                        style: TextStyle(
-                            color: theme.primaryColor,
-                            fontWeight: FontWeight.bold),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Wrap(
+                          spacing: 4,
+                          runSpacing: 4,
+                          children: [
+                            for (final t in task.tags)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: scheme.secondaryContainer,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Text(
+                                  t,
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                      color: scheme.onSecondaryContainer),
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
                   ],
                 ),
-              ),
-              Text(
-                formatMinutes(task.duration),
-                style: const TextStyle(fontWeight: FontWeight.bold),
               ),
               if (!finished) ...[
                 if (!task.done)
-                  IconButton(
-                    tooltip: startedAt == null
-                        ? 'Iniciar cronômetro'
-                        : 'Parar cronômetro',
-                    icon: Icon(
-                      startedAt == null ? Icons.play_arrow : Icons.stop,
-                      color: theme.primaryColor,
+                  IconButton.filled(
+                    tooltip:
+                        running ? 'Parar cronômetro' : 'Iniciar cronômetro',
+                    style: IconButton.styleFrom(
+                      backgroundColor: running ? scheme.error : scheme.primary,
+                      foregroundColor:
+                          running ? scheme.onError : scheme.onPrimary,
                     ),
-                    onPressed: () => startedAt == null
-                        ? controller.startTask(task)
-                        : controller.stopTask(task),
+                    icon: Icon(running ? Icons.stop : Icons.play_arrow),
+                    onPressed: () {
+                      HapticFeedback.mediumImpact();
+                      running
+                          ? controller.stopTask(task)
+                          : controller.startTask(task);
+                    },
                   ),
                 PopupMenuButton<String>(
+                  iconColor: fg,
                   onSelected: _onMenu,
                   itemBuilder: (context) => const [
-                    PopupMenuItem(value: 'editar', child: Text('Editar')),
-                    PopupMenuItem(value: 'excluir', child: Text('Excluir')),
+                    PopupMenuItem(
+                      value: 'editar',
+                      child: ListTile(
+                          leading: Icon(Icons.edit), title: Text('Editar')),
+                    ),
+                    PopupMenuItem(
+                      value: 'excluir',
+                      child: ListTile(
+                          leading: Icon(Icons.delete_outline),
+                          title: Text('Excluir')),
+                    ),
                   ],
                 ),
-              ] else
-                const SizedBox(width: 15, height: 48),
+              ],
             ],
           ),
         ),

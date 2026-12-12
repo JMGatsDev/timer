@@ -131,6 +131,7 @@ class _ProjectRegisterPageState extends State<ProjectRegisterPage> {
                 controller: _nameEC,
                 decoration: const InputDecoration(
                   label: Text('Nome do projeto'),
+                  prefixIcon: Icon(Icons.work_outline),
                 ),
                 validator: Validatorless.required('Nome obrigatório'),
               ),
@@ -139,6 +140,7 @@ class _ProjectRegisterPageState extends State<ProjectRegisterPage> {
                 controller: _clientEC,
                 decoration: const InputDecoration(
                   label: Text('Cliente (opcional)'),
+                  prefixIcon: Icon(Icons.person_outline),
                 ),
               ),
               gap,
@@ -146,6 +148,7 @@ class _ProjectRegisterPageState extends State<ProjectRegisterPage> {
                 controller: _estimateEC,
                 decoration: const InputDecoration(
                   label: Text('Estimativa de horas'),
+                  prefixIcon: Icon(Icons.hourglass_bottom),
                 ),
                 keyboardType: TextInputType.number,
                 validator: Validatorless.multiple(
@@ -163,6 +166,7 @@ class _ProjectRegisterPageState extends State<ProjectRegisterPage> {
                 controller: _rateEC,
                 decoration: const InputDecoration(
                   label: Text('Valor por hora em R\$ (opcional)'),
+                  prefixIcon: Icon(Icons.payments_outlined),
                 ),
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
@@ -182,6 +186,7 @@ class _ProjectRegisterPageState extends State<ProjectRegisterPage> {
                 maxLines: 4,
                 decoration: const InputDecoration(
                   label: Text('Descrição (opcional)'),
+                  prefixIcon: Icon(Icons.notes),
                 ),
               ),
               gap,
