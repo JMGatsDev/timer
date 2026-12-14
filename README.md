@@ -2,13 +2,18 @@
 
 App Flutter (Android) para **controlar as horas gastas em projetos**: cadastre o projeto com uma estimativa de horas, marque o tempo das tasks com cronômetro ou à mão e acompanhe quanto já foi usado, quanto falta e quanto foi faturado.
 
-<!-- Prints: adicionar imagens em docs/prints/ e descomentar
 <p align="center">
-  <img src="docs/prints/login.png" width="230">
-  <img src="docs/prints/projetos.png" width="230">
-  <img src="docs/prints/detalhe.png" width="230">
+  <img src="docs/prints/home.jpg" width="230" alt="Home com os projetos e o cronômetro rodando">
+  <img src="docs/prints/detalhe.jpg" width="230" alt="Detalhe do projeto com gráfico e tasks">
+  <img src="docs/prints/sessoes.jpg" width="230" alt="Sessões de tempo da task">
 </p>
--->
+<p align="center">
+  <img src="docs/prints/resumo.jpg" width="230" alt="Resumo do mês por projeto e etiqueta">
+  <img src="docs/prints/widget.jpg" width="230" alt="Widget na tela inicial com o cronômetro">
+  <img src="docs/prints/configuracoes.jpg" width="230" alt="Configurações de lembretes e tema">
+</p>
+
+Mais telas e detalhes na [página do projeto no meu portfólio](https://jmgatsdev.github.io/#/projeto/timer).
 
 ## ✨ Funcionalidades
 
